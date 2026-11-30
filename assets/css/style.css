@@ -1110,7 +1110,7 @@ ul {
 .hero-banner-section {
   position: relative;
   width: 100%;
-  background: #080f1e;
+  background: linear-gradient(180deg, #6bb0ea 0%, #8ec0f2 50%, #d8e8f8 100%);
   overflow: hidden;
   margin: 0;
   padding: 0;
@@ -1119,6 +1119,7 @@ ul {
 .hero-banner-wrapper {
   position: relative;
   width: 100%;
+  background: linear-gradient(180deg, #6bb0ea 0%, #8ec0f2 50%, #d8e8f8 100%);
   margin: 0;
   padding: 0;
   line-height: 0;

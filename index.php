@@ -227,14 +227,19 @@ require_once __DIR__ . '/includes/header.php';
     <h1 class="visually-hidden">Dholera Smart City Plots - Residential &amp; Industrial Land for Sale in Dholera SIR</h1>
     
     <div class="hero-banner-wrapper">
-      <!-- Only ONE Banner Image (No duplicate, no background image clash) -->
-      <img src="assets/images/banner.png?v=<?php echo time(); ?>" 
-           alt="Invest in Residential &amp; Industrial Plots in Dholera Smart City" 
-           class="hero-banner-main-img" 
-           loading="eager" 
-           fetchpriority="high"
-           width="3071" 
-           height="1254">
+      <!-- Fast-Loading High-Performance Hero Banner (WebP + Mobile Srcset + PNG Fallback) -->
+      <picture>
+        <source media="(max-width: 768px)" srcset="assets/images/banner-mobile.webp?v=2.0" type="image/webp">
+        <source srcset="assets/images/banner.webp?v=2.0" type="image/webp">
+        <img src="assets/images/banner.png?v=2.0" 
+             alt="Invest in Residential &amp; Industrial Plots in Dholera Smart City" 
+             class="hero-banner-main-img" 
+             loading="eager" 
+             fetchpriority="high"
+             decoding="sync"
+             width="3071" 
+             height="1254">
+      </picture>
 
       <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
       <div class="hero-banner-form-overlay">

@@ -57,6 +57,10 @@ $SHOW_TOPBAR      = $SHOW_TOPBAR ?? true;
   <link rel="icon" type="image/svg+xml" href="assets/images/dholera-logo.svg">
   <link rel="alternate icon" type="image/jpeg" href="assets/images/dholera-logo.jpg">
 
+  <!-- Preload Hero Banner for Instant Paint (Zero Black Flash) -->
+  <link rel="preload" as="image" href="assets/images/banner.webp?v=2.0" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/banner-mobile.webp?v=2.0" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
+
   <!-- Google Fonts & FontAwesome -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
