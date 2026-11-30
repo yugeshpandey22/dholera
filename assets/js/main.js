@@ -814,6 +814,136 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  // 8b. Hero Lead Capture Form Submission Handler
+  window.handleHeroFormSubmit = function(e) {
+    if (e) e.preventDefault();
+    const nameInput = document.getElementById('heroName');
+    const phoneInput = document.getElementById('heroPhone');
+    const feedbackEl = document.getElementById('heroPhoneFeedback');
+    const wrapEl = phoneInput ? phoneInput.closest('.hlc-input-wrap, .phone-input-wrap') : null;
+    const interestInput = document.getElementById('heroInterest');
+    const budgetInput = document.getElementById('heroBudget');
+    const sourceInput = document.getElementById('heroSource');
+
+    const name = nameInput ? nameInput.value.trim() : '';
+    const rawPhone = phoneInput ? phoneInput.value.trim() : '';
+    const interest = interestInput ? interestInput.value : 'Residential Plots (Starting @ ₹12,450/yd)';
+    const budget = budgetInput ? budgetInput.value : '';
+    const enquirySource = sourceInput ? sourceInput.value : '';
+
+    if (!name) {
+      alert('Please enter your full name.');
+      if (nameInput) nameInput.focus();
+      return false;
+    }
+
+    const check = validateIndianMobileNumber(rawPhone);
+    if (!check.valid) {
+      if (feedbackEl) {
+        feedbackEl.className = 'phone-feedback error';
+        feedbackEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> ' + check.message;
+      }
+      if (wrapEl) {
+        wrapEl.classList.add('phone-invalid');
+        wrapEl.classList.remove('phone-valid');
+      }
+      alert('Kripya apna sahi 10-digit mobile number dalein.\n' + check.message);
+      if (phoneInput) phoneInput.focus();
+      return false;
+    }
+
+    const phone = check.clean;
+
+    if (!budget) {
+      alert('Please select your investment budget.');
+      if (budgetInput) budgetInput.focus();
+      return false;
+    }
+
+    if (!enquirySource) {
+      alert('Please select how you found us (Source of Enquiry).');
+      if (sourceInput) sourceInput.focus();
+      return false;
+    }
+
+    // Success / Loading UI state
+    const successBox = document.getElementById('heroFormSuccess');
+    const submitBtn = document.getElementById('heroSubmitBtn');
+    if (successBox) successBox.style.display = 'none';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Connecting to WhatsApp...</span>';
+    }
+
+    const whatsappNum = (window.DHOLERA_CONFIG && window.DHOLERA_CONFIG.whatsapp) || '918950591781';
+    let textMsg = `Hi, My name is ${name} (Mobile: ${phone}). I am interested in ${interest} in Dholera SIR.`;
+    if (budget) {
+      textMsg += ` My investment budget is ${budget}.`;
+    }
+    textMsg += ` Please share latest price sheet, project brochure & site visit details.`;
+    const waUrl = `https://api.whatsapp.com/send?phone=${whatsappNum}&text=${encodeURIComponent(textMsg)}`;
+
+    // Save lead to backend & trigger brochure PDF download
+    const formData = new FormData();
+    formData.append('name', name);
+    formData.append('phone', phone);
+    formData.append('interest', interest);
+    formData.append('budget', budget);
+    formData.append('enquiry_source', enquirySource);
+    formData.append('source', 'Hero Banner Lead Form');
+
+    fetch('save-lead.php', {
+      method: 'POST',
+      body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success) {
+        alert(data.message || 'Please check your mobile number.');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<span>Get Latest Price &amp; Project Details</span> <i class="fa-solid fa-arrow-right ms-2"></i>';
+        }
+        if (successBox) successBox.style.display = 'none';
+        return;
+      }
+
+      // 📥 Trigger Automatic Project PDF Brochure Download
+      if (data.pdf_download_url) {
+        const dl = document.createElement('a');
+        dl.href = data.pdf_download_url;
+        dl.setAttribute('download', data.pdf_name || 'Dholera_Project_Brochure.pdf');
+        dl.style.display = 'none';
+        document.body.appendChild(dl);
+        dl.click();
+        setTimeout(() => { if (dl.parentNode) dl.parentNode.removeChild(dl); }, 1500);
+      }
+
+      if (successBox) {
+        successBox.style.display = 'block';
+        successBox.innerHTML = `
+          <div style="text-align:center; padding:12px 6px;">
+            <i class="fa-solid fa-circle-check" style="font-size:2rem; color:#22c55e; margin-bottom:8px;"></i>
+            <h4 style="color:#0f172a; font-size:1.1rem; font-weight:700; margin-bottom:4px;">Brochure Downloading!</h4>
+            <p style="color:#475569; font-size:0.82rem; margin-bottom:8px;">${data.pdf_title || 'Official Project PDF'} is downloading automatically.</p>
+            <a href="${data.pdf_download_url || 'download.php'}" download class="btn btn-sm btn-gold" style="font-weight:700; font-size:0.8rem; padding:6px 14px;"><i class="fa-solid fa-file-arrow-down"></i> Download Again</a>
+          </div>
+        `;
+      }
+
+      setTimeout(() => {
+        window.location.href = waUrl;
+      }, 1200);
+    })
+    .catch(() => {
+      setTimeout(() => {
+        window.location.href = waUrl;
+      }, 1200);
+    });
+
+    return false;
+  };
+
   // 9. Dedicated Contact Section Form Handler with Strict Phone Validation
   window.handleDedicatedContactSubmit = function(e) {
     if (e) e.preventDefault();
@@ -933,12 +1063,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Real-time Phone Inputs Sanitizer & Live Validation UI (Strict Indian 10-digits starting 6-9)
   [
-    { inputId: 'promoPhone', feedbackId: 'promoPhoneFeedback' },
+    { inputId: 'heroPhone', feedbackId: 'heroPhoneFeedback' },
     { inputId: 'dPhone', feedbackId: 'dPhoneFeedback' }
   ].forEach(pair => {
     const el = document.getElementById(pair.inputId);
     const fb = document.getElementById(pair.feedbackId);
-    const wrap = el ? el.closest('.phone-input-wrap, .promo-input-box') : null;
+    const wrap = el ? el.closest('.phone-input-wrap, .hlc-input-wrap') : null;
 
     if (el) {
       el.addEventListener('input', function() {

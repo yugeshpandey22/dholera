@@ -221,18 +221,130 @@ require_once __DIR__ . '/includes/header.php';
 
 <main>
   <!-- ======================================================================
-         3. HERO BANNER (CLEAN BANNER.PNG - NO TEXT OVERLAY)
+         3. HERO BANNER WITH RIGHT-SIDE LEAD CAPTURE FORM
          ====================================================================== -->
-  <section class="hero-clean-section" id="home">
+  <section class="hero-banner-section" id="home">
     <h1 class="visually-hidden">Dholera Smart City Plots - Residential &amp; Industrial Land for Sale in Dholera SIR</h1>
-    <div class="hero-clean-wrap">
+    
+    <!-- Mobile Banner Image (Visible on tablets & mobile screens < 992px) -->
+    <div class="hero-mobile-banner d-lg-none">
       <img src="assets/images/banner.png?v=<?php echo time(); ?>" 
            alt="Dholera Smart City - Greenfield Industrial Smart City" 
-           class="hero-clean-img" 
+           class="hero-mobile-banner-img" 
            loading="eager" 
            fetchpriority="high"
            width="1890" 
            height="772">
+    </div>
+
+    <!-- Main Container with Right-Aligned Lead Form Card -->
+    <div class="hero-banner-container">
+      <div class="container hero-content-container">
+        <div class="row align-items-center justify-content-end">
+          <!-- Right Column: Lead Form Card -->
+          <div class="col-xl-5 col-lg-5 col-md-10 col-12 ms-auto hero-form-col">
+            <div class="hero-lead-card shadow-lg">
+              <!-- Header -->
+              <div class="hlc-header">
+                <div class="hlc-header-icon">
+                  <i class="fa-solid fa-file-invoice text-gold"></i>
+                </div>
+                <h2 class="hlc-header-title">Get Project Details &amp; Latest Price</h2>
+              </div>
+
+              <!-- Form Body -->
+              <div class="hlc-body">
+                <form id="heroLeadForm" onsubmit="return handleHeroFormSubmit(event);" novalidate>
+                  <!-- 1. Customer Name -->
+                  <div class="hlc-input-wrap mb-3">
+                    <span class="hlc-input-icon"><i class="fa-regular fa-user"></i></span>
+                    <input type="text" id="heroName" name="name" class="form-control hlc-input" placeholder="Your Name *" required autocomplete="name">
+                  </div>
+
+                  <!-- 2. Mobile Number (+91) -->
+                  <div class="hlc-input-wrap phone-input-wrap mb-1">
+                    <span class="hlc-input-icon"><i class="fa-solid fa-phone"></i></span>
+                    <span class="hlc-phone-prefix">+91</span>
+                    <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="Mobile Number *" maxlength="10" required autocomplete="tel">
+                  </div>
+                  <div id="heroPhoneFeedback" class="phone-feedback mb-2"></div>
+
+                  <!-- 3. Interested In (Two Project Categories: Residential @ ₹12,450 / Industrial @ ₹8,950) -->
+                  <div class="hlc-input-wrap mb-3">
+                    <span class="hlc-input-icon"><i class="fa-solid fa-city"></i></span>
+                    <select id="heroInterest" name="interest" class="form-select hlc-select" required>
+                      <option value="Residential Plots (Starting @ ₹12,450/yd)" selected>Residential Plots (Starting @ ₹12,450/yd)</option>
+                      <option value="Industrial Plots (Starting @ ₹8,950/yd)">Industrial Plots (Starting @ ₹8,950/yd)</option>
+                      <option value="Residential &amp; Industrial Plots (Both)">Residential &amp; Industrial Plots (Both)</option>
+                    </select>
+                  </div>
+
+                  <!-- 4. Investment Budget -->
+                  <div class="hlc-input-wrap mb-3">
+                    <span class="hlc-input-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+                    <select id="heroBudget" name="budget" class="form-select hlc-select" required>
+                      <option value="" disabled selected>Investment Budget *</option>
+                      <option value="₹ 15 Lakh - ₹ 25 Lakh">₹ 15 Lakh - ₹ 25 Lakh</option>
+                      <option value="₹ 25 Lakh - ₹ 50 Lakh">₹ 25 Lakh - ₹ 50 Lakh</option>
+                      <option value="₹ 50 Lakh - ₹ 1 Crore">₹ 50 Lakh - ₹ 1 Crore</option>
+                      <option value="₹ 1 Crore+">₹ 1 Crore+</option>
+                    </select>
+                  </div>
+
+                  <!-- 5. Source of Enquiry -->
+                  <div class="hlc-input-wrap mb-3">
+                    <span class="hlc-input-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                    <select id="heroSource" name="enquiry_source" class="form-select hlc-select" required>
+                      <option value="" disabled selected>Source of Enquiry (Google, Facebook, Instagram, etc.) *</option>
+                      <option value="Instagram Ad">Instagram Ad</option>
+                      <option value="Facebook Ad">Facebook Ad</option>
+                      <option value="Google Search / Ad">Google Search / Ad</option>
+                      <option value="YouTube / Social Media">YouTube / Social Media</option>
+                      <option value="Friend / Referral">Friend / Referral</option>
+                      <option value="Direct / Other">Direct / Other</option>
+                    </select>
+                  </div>
+
+                  <!-- Primary CTA Button -->
+                  <button type="submit" id="heroSubmitBtn" class="btn btn-hero-submit w-100 mb-2">
+                    <span>Get Latest Price &amp; Project Details</span>
+                    <i class="fa-solid fa-arrow-right ms-2"></i>
+                  </button>
+
+                  <!-- Secondary WhatsApp CTA Button -->
+                  <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-hero-whatsapp w-100 mb-3">
+                    <i class="fa-brands fa-whatsapp fa-lg"></i>
+                    <span>WhatsApp Now</span>
+                  </a>
+
+                  <!-- Success Message Container -->
+                  <div id="heroFormSuccess" class="hero-form-success" style="display:none;"></div>
+                </form>
+
+                <!-- Bottom Trust Strip (4 items) -->
+                <div class="hlc-trust-strip">
+                  <div class="hlc-trust-item">
+                    <div class="hlc-trust-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <div class="hlc-trust-label">Latest<br>Pricing</div>
+                  </div>
+                  <div class="hlc-trust-item">
+                    <div class="hlc-trust-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                    <div class="hlc-trust-label">Site Visit<br>Assistance</div>
+                  </div>
+                  <div class="hlc-trust-item">
+                    <div class="hlc-trust-icon"><i class="fa-regular fa-user"></i></div>
+                    <div class="hlc-trust-label">Expert<br>Guidance</div>
+                  </div>
+                  <div class="hlc-trust-item">
+                    <div class="hlc-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="hlc-trust-label">End-to-End<br>Support</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

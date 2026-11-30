@@ -13,12 +13,14 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/config.php';
 
-$name     = trim($_POST['name'] ?? '');
-$phone    = trim($_POST['phone'] ?? '');
-$email    = trim($_POST['email'] ?? '');
-$interest = trim($_POST['interest'] ?? 'Residential Plots in Dholera');
-$message  = trim($_POST['message'] ?? '');
-$formType = trim($_POST['source'] ?? 'Website Inquiry');
+$name          = trim($_POST['name'] ?? '');
+$phone         = trim($_POST['phone'] ?? '');
+$email         = trim($_POST['email'] ?? '');
+$interest      = trim($_POST['interest'] ?? 'Residential Plots (Starting @ ₹12,450/yd)');
+$budget        = trim($_POST['budget'] ?? '');
+$enquirySource = trim($_POST['enquiry_source'] ?? '');
+$message       = trim($_POST['message'] ?? '');
+$formType      = trim($_POST['source'] ?? 'Hero Banner Lead Form');
 
 if (empty($name)) {
     echo json_encode(['success' => false, 'message' => 'Please enter your full name.']);
@@ -140,20 +142,34 @@ if (file_exists($leadsJsonFile)) {
     $leads = @json_decode(file_get_contents($leadsJsonFile), true) ?: [];
 }
 
+$notes = [];
+if (!empty($budget)) {
+    $notes[] = "Budget: " . $budget;
+}
+if (!empty($enquirySource)) {
+    $notes[] = "Source: " . $enquirySource;
+}
+if (!empty($message)) {
+    $notes[] = "Note: " . $message;
+}
+$fullMessage = !empty($notes) ? implode(" | ", $notes) : '';
+
 $newLead = [
-    'id'        => 'LD-' . time() . '-' . rand(100, 999),
-    'name'      => $name,
-    'phone'     => $phoneClean,
-    'email'     => $email,
-    'interest'  => $interest,
-    'message'   => $message,
-    'form'      => $formType,
-    'source'    => $trafficSource,
-    'source_type' => $trafficType,
-    'device'    => $device,
-    'ip'        => $ip,
-    'time'      => $timestamp,
-    'status'    => 'New'
+    'id'             => 'LD-' . time() . '-' . rand(100, 999),
+    'name'           => $name,
+    'phone'          => $phoneClean,
+    'email'          => $email,
+    'interest'       => $interest,
+    'budget'         => $budget,
+    'enquiry_source' => $enquirySource,
+    'message'        => $fullMessage,
+    'form'           => $formType,
+    'source'         => !empty($enquirySource) ? ($enquirySource . ' (' . $trafficSource . ')') : $trafficSource,
+    'source_type'    => $trafficType,
+    'device'         => $device,
+    'ip'             => $ip,
+    'time'           => $timestamp,
+    'status'         => 'New'
 ];
 
 array_unshift($leads, $newLead);
@@ -171,7 +187,7 @@ foreach ($csvFiles as $csvFile) {
     $fp = @fopen($csvFile, 'a');
     if ($fp) {
         if ($isNew) {
-            fputcsv($fp, ['Lead ID', 'Timestamp (IST)', 'Customer Name', 'Mobile Number', 'Plot Interest', 'Form Location', 'Traffic Source', 'Device', 'IP Address']);
+            fputcsv($fp, ['Lead ID', 'Timestamp (IST)', 'Customer Name', 'Mobile Number', 'Plot Interest', 'Budget', 'Enquiry Source', 'Form Location', 'Traffic Source', 'Device', 'IP Address'], ',', '"', '\\');
         }
         fputcsv($fp, [
             $newLead['id'],
@@ -179,30 +195,34 @@ foreach ($csvFiles as $csvFile) {
             $name,
             $phoneClean,
             $interest,
+            $budget,
+            $enquirySource,
             $formType,
-            $trafficSource,
+            $newLead['source'],
             $device,
             $ip
-        ]);
+        ], ',', '"', '\\');
         fclose($fp);
     }
 }
 
 // 3. Send Email Notification to Admin
 $to = !empty($EMAIL_ADDRESS) ? $EMAIL_ADDRESS : 'pram.realtyrangers@gmail.com';
-$subject = "🔥 NEW LEAD from " . $trafficType . ": " . $name . " (+91 " . $phoneClean . ")";
+$subject = "🔥 NEW LEAD from " . $trafficType . ": " . $name . " [" . $interest . "] (+91 " . $phoneClean . ")";
 $body = "New Lead Received from Dholera Smart City Landing Page:\n\n"
       . "--------------------------------------------------\n"
       . "Customer Name    : " . $name . "\n"
       . "Mobile Number    : +91 " . $phoneClean . "\n"
       . "Plot Interest    : " . $interest . "\n"
+      . "Investment Budget: " . (!empty($budget) ? $budget : 'Not Specified') . "\n"
+      . "Enquiry Source   : " . (!empty($enquirySource) ? $enquirySource : 'Direct') . "\n"
       . "Traffic Source   : " . $trafficSource . " [" . $trafficType . "]\n"
       . "Form Location    : " . $formType . "\n"
       . "Device           : " . $device . "\n"
       . "Date & Time (IST): " . $timestamp . "\n"
       . "--------------------------------------------------\n\n"
-      . "📞 Call the customer immediately: +91 " . $phoneClean . "\n"
-      . "💬 WhatsApp them: https://api.whatsapp.com/send?phone=91" . $phoneClean . "\n";
+      . "📞 Call customer immediately: +91 " . $phoneClean . "\n"
+      . "💬 WhatsApp customer: https://api.whatsapp.com/send?phone=91" . $phoneClean . "\n";
 $headers = "From: leads@dholera.top\r\n"
          . "Reply-To: leads@dholera.top\r\n"
          . "X-Mailer: PHP/" . phpversion();
@@ -210,7 +230,11 @@ $headers = "From: leads@dholera.top\r\n"
 
 // 4. Generate WhatsApp Redirect URL
 $whatsappNum = !empty($WHATSAPP_NUMBER) ? $WHATSAPP_NUMBER : '918950591781';
-$waMessage = "Hi, My name is " . $name . " (Mobile: " . $phoneClean . "). I am interested in " . $interest . " in Dholera SIR. Please share brochure, layout plan & site visit details.";
+$waMessage = "Hi, My name is " . $name . " (Mobile: " . $phoneClean . "). I am interested in " . $interest . " in Dholera SIR.";
+if (!empty($budget)) {
+    $waMessage .= " My investment budget is " . $budget . ".";
+}
+$waMessage .= " Please share latest price sheet, project brochure & site visit details.";
 $waUrl = "https://api.whatsapp.com/send?phone=" . $whatsappNum . "&text=" . urlencode($waMessage);
 
 // 5. Resolve Project Brochure PDF

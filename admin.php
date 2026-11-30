@@ -660,7 +660,15 @@ $totalLeads = count($leads);
                   <td style="color: var(--text-muted); font-size: 0.8rem;"><?php echo htmlspecialchars($lead['time'] ?? 'Recent'); ?></td>
                   <td class="lead-name"><?php echo htmlspecialchars($lead['name'] ?? 'Visitor'); ?></td>
                   <td class="lead-phone">+91 <?php echo htmlspecialchars($lead['phone'] ?? ''); ?></td>
-                  <td class="lead-interest"><?php echo htmlspecialchars($lead['interest'] ?? 'Dholera Plots'); ?></td>
+                  <td class="lead-interest">
+                    <?php echo htmlspecialchars($lead['interest'] ?? 'Dholera Plots'); ?>
+                    <?php if (!empty($lead['budget'])): ?>
+                      <div style="font-size:0.75rem; color:#fbbf24; margin-top:3px;"><i class="fa-solid fa-wallet"></i> Budget: <?php echo htmlspecialchars($lead['budget']); ?></div>
+                    <?php endif; ?>
+                    <?php if (!empty($lead['enquiry_source'])): ?>
+                      <div style="font-size:0.72rem; color:#94a3b8; margin-top:1px;"><i class="fa-solid fa-bullhorn"></i> Via: <?php echo htmlspecialchars($lead['enquiry_source']); ?></div>
+                    <?php endif; ?>
+                  </td>
                   <td>
                     <span class="badge-src <?php echo $badgeClass; ?>">
                       <i class="fa-solid fa-bullseye"></i> <?php echo htmlspecialchars($src); ?>
