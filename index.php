@@ -221,225 +221,253 @@ require_once __DIR__ . '/includes/header.php';
 
 <main>
   <!-- ======================================================================
-         3. HERO SECTION (REDESIGNED 2-COLUMN HERO WITH PROJECT CARDS & LEAD FORM)
+         3. HERO SECTION (INTERACTIVE SLIDER WITH BANNER2.PNG & BEST COPY)
          ====================================================================== -->
-  <section class="hero-redesign-section" id="home">
-    <!-- Top Highlights & Feature Strip -->
-    <div class="hero-top-strip">
-      <div class="container-fluid hero-strip-container">
-        <div class="hero-top-inner">
-          <div class="hero-top-brand">
-            <div class="hero-top-logo-icon">
-              <i class="fa-solid fa-city text-gold"></i>
-            </div>
-            <div class="hero-top-brand-text">
-              <span class="brand-line-1">Dholera</span>
-              <span class="brand-line-2">Smart City</span>
-            </div>
-            <div class="hero-top-divider d-none d-sm-block"></div>
-            <div class="hero-top-tagline d-none d-sm-block">
-              India's First<br>Greenfield Industrial<br>Smart City
-            </div>
-          </div>
-          <div class="hero-top-features">
-            <div class="hero-top-pill">
-              <i class="fa-solid fa-arrow-trend-up text-gold"></i>
-              <div class="pill-text">High<br>Growth Potential</div>
-            </div>
-            <div class="hero-top-pill-sep"></div>
-            <div class="hero-top-pill">
-              <i class="fa-solid fa-road text-gold"></i>
-              <div class="pill-text">World-Class<br>Infrastructure</div>
-            </div>
-            <div class="hero-top-pill-sep d-none d-md-block"></div>
-            <div class="hero-top-pill d-none d-md-flex">
-              <i class="fa-solid fa-leaf text-gold"></i>
-              <div class="pill-text">Industrial &amp;<br>Residential Zones</div>
-            </div>
-            <div class="hero-top-pill-sep d-none d-lg-block"></div>
-            <div class="hero-top-pill d-none d-lg-flex">
-              <i class="fa-solid fa-building-columns text-gold"></i>
-              <div class="pill-text">Government<br>Backed Project</div>
-            </div>
-          </div>
-        </div>
+  <section class="hero-section" id="home">
+    <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5500" data-bs-pause="hover">
+      <!-- Carousel Indicators -->
+      <div class="carousel-indicators hero-carousel-indicators">
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1 - Dholera Smart City Plots"></button>
+        <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2 - Future-Ready Investment Corridor"></button>
       </div>
-    </div>
 
-    <!-- Main Hero Body -->
-    <div class="hero-main-wrapper">
-      <div class="hero-bg-backdrop"></div>
-      <div class="container-fluid hero-main-container">
-        <div class="row align-items-center g-4 hero-content-row">
-          <!-- LEFT COLUMN: Headline & 2 Project Cards -->
-          <div class="col-lg-7 col-xl-7 hero-left-col">
-            <div class="hero-headline-wrap">
-              <div class="hero-vertical-accent"></div>
-              <div class="hero-titles-inner">
-                <h1 class="hero-main-title">
-                  Invest in Residential &amp;<br>
-                  Industrial Plots in <span class="text-gold">Dholera</span>
+      <div class="carousel-inner">
+        <!-- ==================== SLIDE 1 ==================== -->
+        <div class="carousel-item active">
+          <div class="hero-slide-wrapper">
+            <div class="hero-banner-bg hero-bg-1"></div>
+            <div class="container hero-banner-container">
+              <div class="hero-content">
+                <div class="hero-badge">
+                  <i class="fa-solid fa-city"></i> Invest Today In Tomorrow's Smart City
+                </div>
+                <h1 class="hero-title">
+                  <span class="highlight-red">Dholera</span> Smart City Plots <br>
+                  <span class="highlight-gold">Residential &amp; Industrial</span> Land for Sale
                 </h1>
-                <p class="hero-main-subtitle">
-                  Explore available plots, pricing and site visit opportunities.
+                <p class="hero-subtitle">
+                  Secure high-ROI <strong>Dholera SIR plots</strong> in India's first platinum-rated greenfield smart city. 100% legal, clear title, NA-approved plots with world-class expressway, airport &amp; metro connectivity.
                 </p>
-              </div>
-            </div>
 
-            <!-- Two Project Category Cards -->
-            <div class="hero-cards-grid">
-              <!-- Card 1: Residential Plots -->
-              <div class="hero-project-card">
-                <div class="hpc-header">
-                  <div class="hpc-icon-box">
-                    <i class="fa-solid fa-house-chimney"></i>
+                <!-- Feature Badges -->
+                <div class="hero-features-row">
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-landmark"></i></div>
+                    <div class="hero-feat-text">Govt. Planned Greenfield City</div>
                   </div>
-                  <div class="hpc-title-box">
-                    <h3 class="hpc-title">Residential Plots</h3>
-                    <p class="hpc-desc">Build Your Home in India's Next Growth Hub</p>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-plane-departure"></i></div>
+                    <div class="hero-feat-text">International Airport Zone</div>
+                  </div>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-microchip"></i></div>
+                    <div class="hero-feat-text">Tata Semiconductor Hub</div>
+                  </div>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-road"></i></div>
+                    <div class="hero-feat-text">6-Lane Expressway &amp; Metro</div>
+                  </div>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-file-shield"></i></div>
+                    <div class="hero-feat-text">100% Clear Title &amp; NA Plots</div>
+                  </div>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="hero-feat-text">High Capital Appreciation</div>
                   </div>
                 </div>
-                <div class="hpc-image-wrap">
-                  <img src="assets/images/dholera-residential.jpg" alt="Residential Plots in Dholera Smart City" class="hpc-img" loading="eager" width="480" height="280">
-                  <div class="hpc-price-badge">
-                    <span class="hpc-badge-label">Starting from</span>
-                    <span class="hpc-badge-price">₹12,450</span>
-                    <span class="hpc-badge-unit">Per Sq. Yards</span>
-                  </div>
-                </div>
-              </div>
 
-              <!-- Card 2: Industrial Plots -->
-              <div class="hero-project-card">
-                <div class="hpc-header">
-                  <div class="hpc-icon-box">
-                    <i class="fa-solid fa-industry"></i>
-                  </div>
-                  <div class="hpc-title-box">
-                    <h3 class="hpc-title">Industrial Plots</h3>
-                    <p class="hpc-desc">Set Up Your Business in a Future-Ready Industrial City</p>
-                  </div>
-                </div>
-                <div class="hpc-image-wrap">
-                  <img src="assets/images/dholera-industrial.jpg" alt="Industrial Plots in Dholera SIR" class="hpc-img" loading="eager" width="480" height="280">
-                  <div class="hpc-price-badge">
-                    <span class="hpc-badge-label">Starting from</span>
-                    <span class="hpc-badge-price">₹8,950</span>
-                    <span class="hpc-badge-unit">Per Sq. Yards</span>
-                  </div>
+                <!-- Hero Action CTAs -->
+                <div class="hero-cta-group">
+                  <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg whatsapp-pulse">
+                    <i class="fa-brands fa-whatsapp fa-lg"></i> <span>Chat on WhatsApp</span>
+                  </a>
+                  <a href="<?php echo $PHONE_TEL; ?>" class="btn btn-call btn-lg pulse-animation">
+                    <i class="fa-solid fa-phone"></i> <span>Direct Call: <?php echo htmlspecialchars($PHONE_DISPLAY); ?></span>
+                  </a>
+                  <a href="#plots" class="btn btn-gold btn-lg">
+                    <i class="fa-solid fa-map-location-dot"></i> <span>Explore Verified Plots</span>
+                  </a>
                 </div>
               </div>
             </div>
           </div>
+        </div>
 
-          <!-- RIGHT COLUMN: Lead Capture Form Card -->
-          <div class="col-lg-5 col-xl-5 hero-right-col">
-            <div class="hero-lead-card shadow-lg">
-              <!-- Card Header -->
-              <div class="hlc-header">
-                <div class="hlc-header-icon">
-                  <i class="fa-solid fa-file-invoice text-gold"></i>
+        <!-- ==================== SLIDE 2 (BANNER2.PNG) ==================== -->
+        <div class="carousel-item">
+          <div class="hero-slide-wrapper">
+            <div class="hero-banner-bg hero-bg-2"></div>
+            <div class="container hero-banner-container">
+              <div class="hero-content">
+                <div class="hero-badge">
+                  <i class="fa-solid fa-train-subway"></i> Express Metro &amp; Airport Corridor Investment
                 </div>
-                <h2 class="hlc-header-title">Get Project Details &amp; Latest Price</h2>
-              </div>
+                <h2 class="hero-title">
+                  <span class="highlight-gold">Future-Ready</span> Dholera SIR <br>
+                  <span class="highlight-red">Prime Commercial &amp; Villa Plots</span> Near Airport
+                </h2>
+                <p class="hero-subtitle">
+                  Step into India's fastest-growing economic corridor. Premium NA-approved plots inside TP-1 &amp; TP-2 activation zone with immediate registry, 100% clear titles &amp; exponential capital growth.
+                </p>
 
-              <!-- Card Form Body -->
-              <div class="hlc-body">
-                <form id="heroLeadForm" onsubmit="return handleHeroFormSubmit(event);" novalidate>
-                  <!-- Name Input -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-regular fa-user"></i></span>
-                    <input type="text" id="heroName" name="name" class="form-control hlc-input" placeholder="Your Name *" required autocomplete="name">
+                <!-- Feature Badges for Slide 2 -->
+                <div class="hero-features-row">
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-train"></i></div>
+                    <div class="hero-feat-text">Express Metro &amp; Monorail Hub</div>
                   </div>
-
-                  <!-- Mobile Number Input with +91 Prefix -->
-                  <div class="hlc-input-wrap phone-input-wrap mb-1">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-phone"></i></span>
-                    <span class="hlc-phone-prefix">+91</span>
-                    <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="Mobile Number *" maxlength="10" required autocomplete="tel">
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-industry"></i></div>
+                    <div class="hero-feat-text">Tata &amp; Micron Tech Anchor</div>
                   </div>
-                  <div id="heroPhoneFeedback" class="phone-feedback mb-2"></div>
-
-                  <!-- Interested In Dropdown -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-city"></i></span>
-                    <select id="heroInterest" name="interest" class="form-select hlc-select" required>
-                      <option value="Residential Plot" selected>Interested In: Residential Plot</option>
-                      <option value="Industrial Plot">Interested In: Industrial Plot</option>
-                      <option value="Residential &amp; Industrial Plots (Both)">Interested In: Residential &amp; Industrial (Both)</option>
-                    </select>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-stamp"></i></div>
+                    <div class="hero-feat-text">RERA Approved &amp; Legal NA</div>
                   </div>
-
-                  <!-- Investment Budget Dropdown -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
-                    <select id="heroBudget" name="budget" class="form-select hlc-select" required>
-                      <option value="" disabled selected>Investment Budget *</option>
-                      <option value="₹ 15 Lakh - ₹ 25 Lakh">₹ 15 Lakh - ₹ 25 Lakh</option>
-                      <option value="₹ 25 Lakh - ₹ 50 Lakh">₹ 25 Lakh - ₹ 50 Lakh</option>
-                      <option value="₹ 50 Lakh - ₹ 1 Crore">₹ 50 Lakh - ₹ 1 Crore</option>
-                      <option value="₹ 1 Crore+">₹ 1 Crore+</option>
-                    </select>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-handshake"></i></div>
+                    <div class="hero-feat-text">Zero Brokerage &amp; Direct Deal</div>
                   </div>
-
-                  <!-- Source of Enquiry Dropdown -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-bullhorn"></i></span>
-                    <select id="heroSource" name="enquiry_source" class="form-select hlc-select" required>
-                      <option value="" disabled selected>Source of Enquiry (Google, Facebook, Instagram, etc.) *</option>
-                      <option value="Instagram Ad">Instagram Ad</option>
-                      <option value="Facebook Ad">Facebook Ad</option>
-                      <option value="Google Search / Ad">Google Search / Ad</option>
-                      <option value="YouTube / Social Media">YouTube / Social Media</option>
-                      <option value="Friend / Referral">Friend / Referral</option>
-                      <option value="Direct / Other">Direct / Other</option>
-                    </select>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-key"></i></div>
+                    <div class="hero-feat-text">Instant Sale Deed Registry</div>
                   </div>
+                  <div class="hero-feat-item">
+                    <div class="hero-feat-icon"><i class="fa-solid fa-van-shuttle"></i></div>
+                    <div class="hero-feat-text">Free Ahmedabad Site Visits</div>
+                  </div>
+                </div>
 
-                  <!-- Primary CTA Button -->
-                  <button type="submit" id="heroSubmitBtn" class="btn btn-hero-submit w-100 mb-2">
-                    <span>Get Latest Price &amp; Project Details</span>
-                    <i class="fa-solid fa-arrow-right ms-2"></i>
-                  </button>
-
-                  <!-- Secondary WhatsApp CTA Button -->
-                  <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-hero-whatsapp w-100 mb-3">
-                    <i class="fa-brands fa-whatsapp fa-lg"></i>
-                    <span>WhatsApp Now</span>
+                <!-- Hero Action CTAs -->
+                <div class="hero-cta-group">
+                  <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-lg whatsapp-pulse">
+                    <i class="fa-brands fa-whatsapp fa-lg"></i> <span>Get Project Master Plan</span>
                   </a>
-
-                  <!-- Success Message Container -->
-                  <div id="heroFormSuccess" class="hero-form-success" style="display:none;"></div>
-                </form>
-
-                <!-- Bottom Trust Strip (4 items) -->
-                <div class="hlc-trust-strip">
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-                    <div class="hlc-trust-label">Latest<br>Pricing</div>
-                  </div>
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-regular fa-calendar-check"></i></div>
-                    <div class="hlc-trust-label">Site Visit<br>Assistance</div>
-                  </div>
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-regular fa-user"></i></div>
-                    <div class="hlc-trust-label">Expert<br>Guidance</div>
-                  </div>
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <div class="hlc-trust-label">End-to-End<br>Support</div>
-                  </div>
+                  <a href="<?php echo $PHONE_TEL; ?>" class="btn btn-call btn-lg pulse-animation">
+                    <i class="fa-solid fa-phone"></i> <span>Direct Call: <?php echo htmlspecialchars($PHONE_DISPLAY); ?></span>
+                  </a>
+                  <a href="#contact" class="btn btn-gold btn-lg">
+                    <i class="fa-solid fa-car-side"></i> <span>Book Free Site Visit</span>
+                  </a>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Carousel Navigation Arrows -->
+      <button class="carousel-control-prev hero-carousel-control hero-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Previous Slide">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button class="carousel-control-next hero-carousel-control hero-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Next Slide">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
     </div>
   </section>
 
+  <!-- ======================================================================
+         MIRRIKH GROUP SPECIAL OFFER POPUP WITH LEAD INQUIRY FORM (BEST WAY)
+         ====================================================================== -->
+  <div class="promo-modal-backdrop" id="promoOfferModal" role="dialog" aria-modal="true" aria-label="Mirrikh Group Industrial Plots Special Offer with Inquiry Form">
+    <div class="promo-modal-overlay" id="promoModalOverlay" onclick="var m=document.getElementById('promoOfferModal'); if(m){ m.classList.add('is-hidden'); setTimeout(function(){ m.style.display='none'; }, 220); } document.body.classList.remove('promo-modal-open');"></div>
+    <div class="promo-modal-dialog">
+      <button type="button" class="promo-modal-close" id="promoModalCloseBtn" onclick="var m=document.getElementById('promoOfferModal'); if(m){ m.classList.add('is-hidden'); setTimeout(function(){ m.style.display='none'; }, 220); } document.body.classList.remove('promo-modal-open');" aria-label="Close Special Offer" title="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
 
+      <div class="promo-modal-card">
+        <!-- Left Side: Offer Poster Image -->
+        <div class="promo-modal-poster-col">
+          <div class="promo-poster-badge">
+            <i class="fa-solid fa-fire"></i> Limited Units @ ₹8,950/yd
+          </div>
+          <a href="https://wa.me/<?php echo $WHATSAPP_NUMBER; ?>?text=<?php echo urlencode('Hi, I saw the Mirrikh Group Industrial Plots offer in Dholera (@ ₹8,950/yd with 1% Assured Return for 36 Months). Please share brochure, layout plan & site visit details.'); ?>" target="_blank" rel="noopener noreferrer" class="promo-img-link" title="Click to Chat on WhatsApp">
+            <img src="assets/images/mirrakh.jpeg?v=<?php echo time(); ?>" alt="Mirrikh Group Industrial Plots in Dholera for Sale @ ₹8,950 per sq yd with 1% Assured Return" class="promo-modal-img" loading="eager">
+          </a>
+        </div>
+
+        <!-- Right Side: Lead Capture Form -->
+        <div class="promo-modal-form-col">
+          <div class="promo-form-header">
+            <span class="promo-tag"><i class="fa-solid fa-bolt"></i> SPECIAL OFFER @ ₹8,950/YD</span>
+          </div>
+
+          <form id="promoLeadForm" class="promo-lead-form" onsubmit="return handlePromoFormSubmit(event);">
+            <!-- Name Input -->
+            <div class="promo-input-group">
+              <label for="promoName" class="promo-input-label">Your Name</label>
+              <div class="promo-input-box">
+                <i class="fa-solid fa-user promo-input-icon"></i>
+                <input type="text" id="promoName" name="name" class="promo-input-field" placeholder="Enter Full Name" required autocomplete="name">
+              </div>
+            </div>
+
+            <!-- Phone Input -->
+            <div class="promo-input-group">
+              <label for="promoPhone" class="promo-input-label">WhatsApp / Mobile Number <span style="color:#ef4444;">*</span></label>
+              <div class="promo-input-box">
+                <span class="promo-phone-prefix">+91</span>
+                <input type="tel" id="promoPhone" name="phone" class="promo-input-field" placeholder="10-digit Mobile (Starts 6-9)" pattern="[6-9][0-9]{9}" maxlength="10" required autocomplete="tel" title="Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9">
+              </div>
+              <div class="phone-feedback" id="promoPhoneFeedback"></div>
+            </div>
+
+            <!-- Interest Selection (Radio Chips) -->
+            <div class="promo-input-group">
+              <label class="promo-input-label">I'm Interested In</label>
+              <div class="promo-interest-options">
+                <label class="promo-chip active">
+                  <input type="radio" name="plot_interest" value="Mirrikh Industrial Plots @ ₹8,950/yd" checked onchange="document.querySelectorAll('.promo-chip').forEach(c=>c.classList.remove('active')); this.closest('.promo-chip').classList.add('active');">
+                  <span>Industrial Plots (@ ₹8,950/yd)</span>
+                </label>
+                <label class="promo-chip">
+                  <input type="radio" name="plot_interest" value="Residential Plots in Dholera" onchange="document.querySelectorAll('.promo-chip').forEach(c=>c.classList.remove('active')); this.closest('.promo-chip').classList.add('active');">
+                  <span>Residential Plots</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-promo-submit" id="promoSubmitBtn">
+              <i class="fa-brands fa-whatsapp fa-lg"></i>
+              <span>Get Offer &amp; Brochure on WhatsApp</span>
+            </button>
+
+            <!-- Success Alert -->
+            <div class="promo-form-success" id="promoFormSuccess" style="display: none;">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Inquiry Received! Connecting to WhatsApp...</span>
+            </div>
+          </form>
+
+          <!-- Alternative Quick Actions -->
+          <div class="promo-quick-row">
+            <span class="promo-or-text">OR CONNECT DIRECTLY</span>
+            <div class="promo-quick-btns">
+              <a href="<?php echo $PHONE_TEL; ?>" class="btn-quick-call">
+                <i class="fa-solid fa-phone"></i> <span>Call: <?php echo htmlspecialchars($PHONE_RAW); ?></span>
+              </a>
+              <a href="https://wa.me/<?php echo $WHATSAPP_NUMBER; ?>?text=<?php echo urlencode('Hi, I want instant details for Mirrikh Group Industrial Plots @ ₹8,950/yd in Dholera.'); ?>" target="_blank" rel="noopener noreferrer" class="btn-quick-wa">
+                <i class="fa-brands fa-whatsapp"></i> <span>Instant Chat</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="promo-trust-badges">
+            <span><i class="fa-solid fa-shield-halved"></i> 100% Privacy</span>
+            <span><i class="fa-solid fa-handshake"></i> Zero Brokerage</span>
+            <span><i class="fa-solid fa-file-signature"></i> Clear Title</span>
+          </div>
+
+          <button type="button" class="promo-modal-skip-btn" onclick="var m=document.getElementById('promoOfferModal'); if(m){ m.classList.add('is-hidden'); setTimeout(function(){ m.style.display='none'; }, 220); } document.body.classList.remove('promo-modal-open');" aria-label="Close and Continue to Website">
+            ✕ Skip &amp; Continue to Website
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ======================================================================
          4. QUICK CATEGORY BOXES (RESIDENTIAL & INDUSTRIAL)
