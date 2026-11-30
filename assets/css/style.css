@@ -1158,7 +1158,7 @@ ul {
 @media (min-width: 1200px) {
   .hero-banner-form-overlay {
     top: 16px;
-    right: 28px;
+    right: 20px;
   }
 
   .hero-lead-card {
@@ -1168,8 +1168,8 @@ ul {
 
 @media (min-width: 1400px) {
   .hero-banner-form-overlay {
-    top: 20px;
-    right: 44px;
+    top: 18px;
+    right: 24px;
   }
 
   .hero-lead-card {
@@ -1179,12 +1179,12 @@ ul {
 
 @media (min-width: 1800px) {
   .hero-banner-form-overlay {
-    top: 26px;
-    right: 76px;
+    top: 22px;
+    right: 36px;
   }
 
   .hero-lead-card {
-    width: 400px;
+    width: 395px;
   }
 }
 

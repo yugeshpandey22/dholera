@@ -144,8 +144,7 @@ ob_start();
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
           "name": "Dholera Land & Plot Opportunities",
-          "itemListElement": [
-            {
+          "itemListElement": [{
               "@type": "Offer",
               "itemOffered": {
                 "@type": "Service",
@@ -280,126 +279,126 @@ require_once __DIR__ . '/includes/header.php';
          ====================================================================== -->
   <section class="hero-banner-section" id="home">
     <h1 class="visually-hidden">Dholera Smart City Plots - Buy Residential &amp; Industrial Plots for Sale in Dholera SIR | High-ROI Dholera Land &amp; Property Investment</h1>
-    
+
     <div class="hero-banner-wrapper">
-      <!-- Fast-Loading High-Performance Hero Banner (WebP + Mobile Srcset + PNG Fallback) -->
+      <!-- Fast-Loading High-Performance Hero Banner (WebP + Mobile Srcset + Fallback) -->
       <picture>
-        <source media="(max-width: 768px)" srcset="assets/images/banner-mobile.webp?v=2.0" type="image/webp">
-        <source srcset="assets/images/banner.webp?v=2.0" type="image/webp">
-        <img src="assets/images/banner.png?v=2.0" 
-             alt="Invest in Residential &amp; Industrial Plots in Dholera Smart City" 
-             class="hero-banner-main-img" 
-             loading="eager" 
-             fetchpriority="high"
-             decoding="sync"
-             width="3071" 
-             height="1254">
+        <source media="(max-width: 768px)" srcset="assets/images/banner3-mobile.webp?v=3.0" type="image/webp">
+        <source srcset="assets/images/banner3.webp?v=3.0" type="image/webp">
+        <img src="assets/images/banner3.jpeg?v=3.0"
+          alt="Invest in Residential &amp; Industrial Plots in Dholera Smart City"
+          class="hero-banner-main-img"
+          loading="eager"
+          fetchpriority="high"
+          decoding="sync"
+          width="3071"
+          height="1255">
       </picture>
 
       <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
       <div class="hero-banner-form-overlay">
         <div class="hero-lead-card shadow-lg">
-              <!-- Header -->
-              <div class="hlc-header">
-                <div class="hlc-header-icon">
-                  <i class="fa-solid fa-file-invoice text-gold"></i>
-                </div>
-                <h2 class="hlc-header-title">Get Project Details &amp; Latest Price</h2>
+          <!-- Header -->
+          <div class="hlc-header">
+            <div class="hlc-header-icon">
+              <i class="fa-solid fa-file-invoice text-gold"></i>
+            </div>
+            <h2 class="hlc-header-title">Get Project Details &amp; Latest Price</h2>
+          </div>
+
+          <!-- Form Body -->
+          <div class="hlc-body">
+            <form id="heroLeadForm" onsubmit="return handleHeroFormSubmit(event);" novalidate>
+              <!-- 1. Customer Name -->
+              <div class="hlc-input-wrap mb-3">
+                <span class="hlc-input-icon"><i class="fa-regular fa-user"></i></span>
+                <input type="text" id="heroName" name="name" class="form-control hlc-input" placeholder="Your Name *" required autocomplete="name">
               </div>
 
-              <!-- Form Body -->
-              <div class="hlc-body">
-                <form id="heroLeadForm" onsubmit="return handleHeroFormSubmit(event);" novalidate>
-                  <!-- 1. Customer Name -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-regular fa-user"></i></span>
-                    <input type="text" id="heroName" name="name" class="form-control hlc-input" placeholder="Your Name *" required autocomplete="name">
-                  </div>
+              <!-- 2. Mobile Number (+91) -->
+              <div class="hlc-input-wrap phone-input-wrap mb-1">
+                <span class="hlc-input-icon"><i class="fa-solid fa-phone"></i></span>
+                <span class="hlc-phone-prefix"><span class="flag-icon">🇮🇳</span> +91</span>
+                <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="Mobile Number *" maxlength="10" inputmode="numeric" required autocomplete="tel">
+              </div>
+              <div id="heroPhoneFeedback" class="phone-feedback mb-2"></div>
 
-                  <!-- 2. Mobile Number (+91) -->
-                  <div class="hlc-input-wrap phone-input-wrap mb-1">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-phone"></i></span>
-                    <span class="hlc-phone-prefix"><span class="flag-icon">🇮🇳</span> +91</span>
-                    <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="Mobile Number *" maxlength="10" inputmode="numeric" required autocomplete="tel">
-                  </div>
-                  <div id="heroPhoneFeedback" class="phone-feedback mb-2"></div>
+              <!-- 3. Interested In (Two Project Categories: Residential @ ₹12,450 / Industrial @ ₹8,950) -->
+              <div class="hlc-input-wrap mb-3">
+                <span class="hlc-input-icon"><i class="fa-solid fa-city"></i></span>
+                <select id="heroInterest" name="interest" class="form-select hlc-select" required>
+                  <option value="Residential Plots (Starting @ ₹12,450/yd)" selected>Residential Plots (Starting @ ₹12,450/yd)</option>
+                  <option value="Industrial Plots (Starting @ ₹8,950/yd)">Industrial Plots (Starting @ ₹8,950/yd)</option>
+                  <option value="Residential &amp; Industrial Plots (Both)">Residential &amp; Industrial Plots (Both)</option>
+                </select>
+              </div>
 
-                  <!-- 3. Interested In (Two Project Categories: Residential @ ₹12,450 / Industrial @ ₹8,950) -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-city"></i></span>
-                    <select id="heroInterest" name="interest" class="form-select hlc-select" required>
-                      <option value="Residential Plots (Starting @ ₹12,450/yd)" selected>Residential Plots (Starting @ ₹12,450/yd)</option>
-                      <option value="Industrial Plots (Starting @ ₹8,950/yd)">Industrial Plots (Starting @ ₹8,950/yd)</option>
-                      <option value="Residential &amp; Industrial Plots (Both)">Residential &amp; Industrial Plots (Both)</option>
-                    </select>
-                  </div>
+              <!-- 4. Investment Budget -->
+              <div class="hlc-input-wrap mb-3">
+                <span class="hlc-input-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+                <select id="heroBudget" name="budget" class="form-select hlc-select" required>
+                  <option value="" disabled selected>Investment Budget *</option>
+                  <option value="₹ 15 Lakh - ₹ 25 Lakh">₹ 15 Lakh - ₹ 25 Lakh</option>
+                  <option value="₹ 25 Lakh - ₹ 50 Lakh">₹ 25 Lakh - ₹ 50 Lakh</option>
+                  <option value="₹ 50 Lakh - ₹ 1 Crore">₹ 50 Lakh - ₹ 1 Crore</option>
+                  <option value="₹ 1 Crore+">₹ 1 Crore+</option>
+                </select>
+              </div>
 
-                  <!-- 4. Investment Budget -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
-                    <select id="heroBudget" name="budget" class="form-select hlc-select" required>
-                      <option value="" disabled selected>Investment Budget *</option>
-                      <option value="₹ 15 Lakh - ₹ 25 Lakh">₹ 15 Lakh - ₹ 25 Lakh</option>
-                      <option value="₹ 25 Lakh - ₹ 50 Lakh">₹ 25 Lakh - ₹ 50 Lakh</option>
-                      <option value="₹ 50 Lakh - ₹ 1 Crore">₹ 50 Lakh - ₹ 1 Crore</option>
-                      <option value="₹ 1 Crore+">₹ 1 Crore+</option>
-                    </select>
-                  </div>
+              <!-- 5. Source of Enquiry -->
+              <div class="hlc-input-wrap mb-3">
+                <span class="hlc-input-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                <select id="heroSource" name="enquiry_source" class="form-select hlc-select" required>
+                  <option value="" disabled selected>Source of Enquiry (Google, Facebook, Instagram, etc.) *</option>
+                  <option value="Instagram Ad">Instagram Ad</option>
+                  <option value="Facebook Ad">Facebook Ad</option>
+                  <option value="Google Search / Ad">Google Search / Ad</option>
+                  <option value="YouTube / Social Media">YouTube / Social Media</option>
+                  <option value="Friend / Referral">Friend / Referral</option>
+                  <option value="Direct / Other">Direct / Other</option>
+                </select>
+              </div>
 
-                  <!-- 5. Source of Enquiry -->
-                  <div class="hlc-input-wrap mb-3">
-                    <span class="hlc-input-icon"><i class="fa-solid fa-bullhorn"></i></span>
-                    <select id="heroSource" name="enquiry_source" class="form-select hlc-select" required>
-                      <option value="" disabled selected>Source of Enquiry (Google, Facebook, Instagram, etc.) *</option>
-                      <option value="Instagram Ad">Instagram Ad</option>
-                      <option value="Facebook Ad">Facebook Ad</option>
-                      <option value="Google Search / Ad">Google Search / Ad</option>
-                      <option value="YouTube / Social Media">YouTube / Social Media</option>
-                      <option value="Friend / Referral">Friend / Referral</option>
-                      <option value="Direct / Other">Direct / Other</option>
-                    </select>
-                  </div>
+              <!-- Primary CTA Button (Golden Pill) -->
+              <button type="submit" id="heroSubmitBtn" class="btn btn-hero-submit w-100">
+                <span>Get Latest Price &amp; Project Details</span>
+                <i class="fa-solid fa-arrow-right ms-2"></i>
+              </button>
 
-                  <!-- Primary CTA Button (Golden Pill) -->
-                  <button type="submit" id="heroSubmitBtn" class="btn btn-hero-submit w-100">
-                    <span>Get Latest Price &amp; Project Details</span>
-                    <i class="fa-solid fa-arrow-right ms-2"></i>
-                  </button>
+              <!-- Secondary WhatsApp CTA Button (Green Pill) -->
+              <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-hero-whatsapp w-100">
+                <i class="fa-brands fa-whatsapp fa-lg"></i>
+                <span>WhatsApp Now</span>
+              </a>
 
-                  <!-- Secondary WhatsApp CTA Button (Green Pill) -->
-                  <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-hero-whatsapp w-100">
-                    <i class="fa-brands fa-whatsapp fa-lg"></i>
-                    <span>WhatsApp Now</span>
-                  </a>
+              <!-- Success Message Container -->
+              <div id="heroFormSuccess" class="hero-form-success" style="display:none;"></div>
+            </form>
 
-                  <!-- Success Message Container -->
-                  <div id="heroFormSuccess" class="hero-form-success" style="display:none;"></div>
-                </form>
-
-                <!-- Bottom Trust Strip (4 items) -->
-                <div class="hlc-trust-strip">
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-                    <div class="hlc-trust-label">Latest<br>Pricing</div>
-                  </div>
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-regular fa-calendar-check"></i></div>
-                    <div class="hlc-trust-label">Site Visit<br>Assistance</div>
-                  </div>
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-regular fa-user"></i></div>
-                    <div class="hlc-trust-label">Expert<br>Guidance</div>
-                  </div>
-                  <div class="hlc-trust-item">
-                    <div class="hlc-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <div class="hlc-trust-label">End-to-End<br>Support</div>
-                  </div>
-                </div>
+            <!-- Bottom Trust Strip (4 items) -->
+            <div class="hlc-trust-strip">
+              <div class="hlc-trust-item">
+                <div class="hlc-trust-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="hlc-trust-label">Latest<br>Pricing</div>
+              </div>
+              <div class="hlc-trust-item">
+                <div class="hlc-trust-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                <div class="hlc-trust-label">Site Visit<br>Assistance</div>
+              </div>
+              <div class="hlc-trust-item">
+                <div class="hlc-trust-icon"><i class="fa-regular fa-user"></i></div>
+                <div class="hlc-trust-label">Expert<br>Guidance</div>
+              </div>
+              <div class="hlc-trust-item">
+                <div class="hlc-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="hlc-trust-label">End-to-End<br>Support</div>
               </div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </div>
+  </section>
 
   <!-- ======================================================================
          4. QUICK CATEGORY BOXES (RESIDENTIAL & INDUSTRIAL)
