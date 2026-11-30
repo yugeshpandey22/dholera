@@ -259,8 +259,8 @@ require_once __DIR__ . '/includes/header.php';
                   <!-- 2. Mobile Number (+91) -->
                   <div class="hlc-input-wrap phone-input-wrap mb-1">
                     <span class="hlc-input-icon"><i class="fa-solid fa-phone"></i></span>
-                    <span class="hlc-phone-prefix">+91</span>
-                    <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="Mobile Number *" maxlength="10" required autocomplete="tel">
+                    <span class="hlc-phone-prefix"><span class="flag-icon">🇮🇳</span> +91</span>
+                    <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="Mobile Number *" maxlength="10" inputmode="numeric" required autocomplete="tel">
                   </div>
                   <div id="heroPhoneFeedback" class="phone-feedback mb-2"></div>
 

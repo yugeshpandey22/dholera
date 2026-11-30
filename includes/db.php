@@ -78,6 +78,8 @@ class DholeraDB {
                       phone TEXT NOT NULL,
                       email TEXT DEFAULT NULL,
                       interest TEXT DEFAULT 'Residential Plots',
+                      budget TEXT DEFAULT NULL,
+                      enquiry_source TEXT DEFAULT NULL,
                       message TEXT DEFAULT NULL,
                       form_source TEXT DEFAULT 'Contact Us Form',
                       traffic_source TEXT DEFAULT 'Direct Traffic',
@@ -89,15 +91,19 @@ class DholeraDB {
                       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                     );
                 ");
+                @self::$pdo->exec("ALTER TABLE leads ADD COLUMN budget TEXT DEFAULT NULL");
+                @self::$pdo->exec("ALTER TABLE leads ADD COLUMN enquiry_source TEXT DEFAULT NULL");
             } else {
                 self::$pdo->exec("
                     CREATE TABLE IF NOT EXISTS `leads` (
                       `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
                       `lead_id` VARCHAR(64) NOT NULL,
                       `name` VARCHAR(150) NOT NULL,
-                      `phone` VARCHAR(20) NOT NULL,
+                      `phone` VARCHAR(25) NOT NULL,
                       `email` VARCHAR(150) DEFAULT NULL,
                       `interest` VARCHAR(255) DEFAULT 'Residential Plots',
+                      `budget` VARCHAR(100) DEFAULT NULL,
+                      `enquiry_source` VARCHAR(150) DEFAULT NULL,
                       `message` TEXT DEFAULT NULL,
                       `form_source` VARCHAR(100) DEFAULT 'Contact Us Form',
                       `traffic_source` VARCHAR(100) DEFAULT 'Direct Traffic',
@@ -111,6 +117,8 @@ class DholeraDB {
                       UNIQUE KEY `idx_lead_id` (`lead_id`)
                     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
                 ");
+                @self::$pdo->exec("ALTER TABLE `leads` ADD COLUMN `budget` VARCHAR(100) DEFAULT NULL");
+                @self::$pdo->exec("ALTER TABLE `leads` ADD COLUMN `enquiry_source` VARCHAR(150) DEFAULT NULL");
             }
         } catch (Throwable $e) {}
     }
@@ -126,17 +134,17 @@ class DholeraDB {
             if (self::$driverType === 'sqlite') {
                 $stmt = $db->prepare("
                     INSERT OR REPLACE INTO leads 
-                    (lead_id, name, phone, email, interest, message, form_source, traffic_source, traffic_type, device, ip_address, status)
+                    (lead_id, name, phone, email, interest, budget, enquiry_source, message, form_source, traffic_source, traffic_type, device, ip_address, status)
                     VALUES
-                    (:lead_id, :name, :phone, :email, :interest, :message, :form_source, :traffic_source, :traffic_type, :device, :ip_address, :status)
+                    (:lead_id, :name, :phone, :email, :interest, :budget, :enquiry_source, :message, :form_source, :traffic_source, :traffic_type, :device, :ip_address, :status)
                 ");
             } else {
                 $stmt = $db->prepare("
                     INSERT INTO `leads` 
-                    (`lead_id`, `name`, `phone`, `email`, `interest`, `message`, `form_source`, `traffic_source`, `traffic_type`, `device`, `ip_address`, `status`)
+                    (`lead_id`, `name`, `phone`, `email`, `interest`, `budget`, `enquiry_source`, `message`, `form_source`, `traffic_source`, `traffic_type`, `device`, `ip_address`, `status`)
                     VALUES
-                    (:lead_id, :name, :phone, :email, :interest, :message, :form_source, :traffic_source, :traffic_type, :device, :ip_address, :status)
-                    ON DUPLICATE KEY UPDATE `phone` = VALUES(`phone`)
+                    (:lead_id, :name, :phone, :email, :interest, :budget, :enquiry_source, :message, :form_source, :traffic_source, :traffic_type, :device, :ip_address, :status)
+                    ON DUPLICATE KEY UPDATE `phone` = VALUES(`phone`), `budget` = VALUES(`budget`), `enquiry_source` = VALUES(`enquiry_source`)
                 ");
             }
 
@@ -146,6 +154,8 @@ class DholeraDB {
                 ':phone'          => $lead['phone'] ?? '',
                 ':email'          => $lead['email'] ?? '',
                 ':interest'       => $lead['interest'] ?? '',
+                ':budget'         => $lead['budget'] ?? '',
+                ':enquiry_source' => $lead['enquiry_source'] ?? '',
                 ':message'        => $lead['message'] ?? '',
                 ':form_source'    => $lead['form'] ?? 'Contact Us Form',
                 ':traffic_source' => $lead['source'] ?? 'Direct',
@@ -174,19 +184,21 @@ class DholeraDB {
 
             return array_map(function($r) {
                 return [
-                    'id'          => $r['lead_id'] ?? ('LD-' . $r['id']),
-                    'name'        => $r['name'],
-                    'phone'       => $r['phone'],
-                    'email'       => $r['email'] ?? '',
-                    'interest'    => $r['interest'],
-                    'message'     => $r['message'] ?? '',
-                    'form'        => $r['form_source'],
-                    'source'      => $r['traffic_source'],
-                    'source_type' => $r['traffic_type'],
-                    'device'      => $r['device'],
-                    'ip'          => $r['ip_address'],
-                    'time'        => date('d-M-Y h:i A', strtotime($r['created_at'])),
-                    'status'      => $r['status']
+                    'id'             => $r['lead_id'] ?? ('LD-' . $r['id']),
+                    'name'           => $r['name'],
+                    'phone'          => $r['phone'],
+                    'email'          => $r['email'] ?? '',
+                    'interest'       => $r['interest'],
+                    'budget'         => $r['budget'] ?? '',
+                    'enquiry_source' => $r['enquiry_source'] ?? '',
+                    'message'        => $r['message'] ?? '',
+                    'form'           => $r['form_source'],
+                    'source'         => $r['traffic_source'],
+                    'source_type'    => $r['traffic_type'],
+                    'device'         => $r['device'],
+                    'ip'             => $r['ip_address'],
+                    'time'           => date('d-M-Y h:i A', strtotime($r['created_at'])),
+                    'status'         => $r['status']
                 ];
             }, $rows);
         } catch (Throwable $e) {

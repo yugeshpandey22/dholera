@@ -644,6 +644,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!/^[6-9]/.test(clean)) {
       return { valid: false, clean, message: 'Must start with 6, 7, 8 or 9 (Indian Mobile)' };
     }
+    // Reject numbers with fewer than 3 unique digits (e.g. 9999999991, 9111111111, 9000000000)
+    if (new Set(clean.split('')).size < 3) {
+      return { valid: false, clean, message: 'Please enter genuine mobile number (too few unique digits)' };
+    }
     // Reject identical 10 digits (9999999999, 8888888888)
     if (/^(\d)\1{9}$/.test(clean)) {
       return { valid: false, clean, message: 'Please enter genuine mobile number (repeated digits)' };
@@ -669,7 +673,10 @@ document.addEventListener('DOMContentLoaded', () => {
       '1234567890', '0123456789', '9876543210', '8765432109', '7654321098',
       '6789012345', '9123456789', '9898989898', '9797979797', '9090909090',
       '8989898989', '7878787878', '6767676767', '9999988888', '8888899999',
-      '9876500000', '9876598765', '9988776655', '9012345678'
+      '9876500000', '9876598765', '9988776655', '9012345678', '9999999999',
+      '8888888888', '7777777777', '6666666666', '9111111111', '9222222222',
+      '9333333333', '9444444444', '9555555555', '9666666666', '9777777777',
+      '9888888888', '9000000000', '8000000000', '7000000000', '6000000000'
     ];
     if (blacklisted.includes(clean)) {
       return { valid: false, clean, message: 'Please enter genuine 10-digit mobile number' };

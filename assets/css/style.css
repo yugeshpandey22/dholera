@@ -1133,39 +1133,52 @@ ul {
   aspect-ratio: 3071 / 1254;
 }
 
-/* Form overlay pinned strictly to the far right on desktop */
+/* Form overlay pinned strictly to the far right on desktop (positioned higher up in sky zone) */
 @media (min-width: 992px) {
   .hero-banner-form-overlay {
     position: absolute;
-    top: 50%;
-    right: 24px;
-    transform: translateY(-50%);
+    top: 20px;
+    right: 20px;
+    transform: none;
     z-index: 10;
     line-height: normal;
   }
 
   .hero-lead-card {
-    width: 360px;
+    width: 350px;
     background: #ffffff;
-    border-radius: 18px;
+    border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 255, 255, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.35);
   }
 }
 
+@media (min-width: 1200px) {
+  .hero-banner-form-overlay {
+    top: 24px;
+    right: 32px;
+  }
+
+  .hero-lead-card {
+    width: 365px;
+  }
+}
+
 @media (min-width: 1400px) {
   .hero-banner-form-overlay {
+    top: 28px;
     right: 48px;
   }
 
   .hero-lead-card {
-    width: 385px;
+    width: 380px;
   }
 }
 
 @media (min-width: 1800px) {
   .hero-banner-form-overlay {
+    top: 36px;
     right: 80px;
   }
 
@@ -1176,11 +1189,12 @@ ul {
 
 @media (max-width: 1199px) and (min-width: 992px) {
   .hero-banner-form-overlay {
+    top: 14px;
     right: 12px;
   }
 
   .hero-lead-card {
-    width: 330px;
+    width: 320px;
   }
 }
 
@@ -1230,7 +1244,7 @@ ul {
 }
 
 .hlc-body {
-  padding: 16px 18px 12px;
+  padding: 12px 16px 10px;
   background: #ffffff;
 }
 
@@ -1243,6 +1257,7 @@ ul {
   border-radius: 8px;
   transition: all 0.2s ease;
   overflow: hidden;
+  margin-bottom: 7px !important;
 }
 
 .hlc-input-wrap:focus-within {
@@ -1262,30 +1277,43 @@ ul {
 }
 
 .hlc-input-icon {
-  width: 38px;
+  width: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #64748b;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   flex-shrink: 0;
   pointer-events: none;
 }
 
 .hlc-phone-prefix {
-  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: #1e293b;
-  padding-right: 3px;
+  color: #0f172a;
+  background: #f1f5f9;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid #e2e8f0;
+  margin-right: 6px;
   user-select: none;
+  flex-shrink: 0;
+}
+
+.hlc-phone-prefix .flag-icon {
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 .hlc-input,
 .hlc-select {
   border: none;
   background: transparent;
-  padding: 9px 10px 9px 0;
-  font-size: 0.88rem;
+  padding: 7px 10px 7px 0;
+  font-size: 0.85rem;
   font-weight: 500;
   color: #0f172a;
   outline: none;
@@ -1315,8 +1343,8 @@ ul {
   background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 60%, #f59e0b 100%);
   color: #0f172a;
   font-weight: 800;
-  font-size: 0.96rem;
-  padding: 10px 14px;
+  font-size: 0.92rem;
+  padding: 9px 14px;
   border-radius: 8px;
   border: none;
   display: flex;
@@ -1339,8 +1367,8 @@ ul {
   background: #22c55e;
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.92rem;
-  padding: 9px 14px;
+  font-size: 0.88rem;
+  padding: 8px 14px;
   border-radius: 8px;
   border: none;
   display: flex;

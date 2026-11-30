@@ -108,13 +108,25 @@ $blacklistedPhones = [
     '1234567890', '0123456789', '9876543210', '8765432109', '7654321098',
     '6789012345', '9123456789', '9898989898', '9797979797', '9090909090',
     '8989898989', '7878787878', '6767676767', '9999988888', '8888899999',
-    '9876500000', '9876598765', '9988776655', '9012345678'
+    '9876500000', '9876598765', '9988776655', '9012345678', '9999999999',
+    '8888888888', '7777777777', '6666666666', '9111111111', '9222222222',
+    '9333333333', '9444444444', '9555555555', '9666666666', '9777777777',
+    '9888888888', '9000000000', '8000000000', '7000000000', '6000000000'
 ];
 
 if (in_array($phoneClean, $blacklistedPhones, true)) {
     echo json_encode([
         'success' => false,
         'message' => 'Please enter your genuine 10-digit mobile number to receive rates & details.'
+    ]);
+    exit;
+}
+
+// 9. Reject numbers with fewer than 3 unique digits (e.g. 9999999991, 9111111111)
+if (count(count_chars($phoneClean, 1)) < 3) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Please enter your genuine 10-digit Indian mobile number.'
     ]);
     exit;
 }
@@ -157,7 +169,9 @@ $fullMessage = !empty($notes) ? implode(" | ", $notes) : '';
 $newLead = [
     'id'             => 'LD-' . time() . '-' . rand(100, 999),
     'name'           => $name,
-    'phone'          => $phoneClean,
+    'phone'          => '+91 ' . $phoneClean,
+    'phone_raw'      => $phoneClean,
+    'country_code'   => '+91',
     'email'          => $email,
     'interest'       => $interest,
     'budget'         => $budget,
@@ -176,11 +190,11 @@ array_unshift($leads, $newLead);
 @file_put_contents($leadsJsonFile, json_encode($leads, JSON_PRETTY_PRINT));
 @chmod($leadsJsonFile, 0666);
 
-// 2. Save to MySQL Database (if configured)
+// 2. Save to MySQL / SQLite Database (if configured)
 require_once __DIR__ . '/includes/db.php';
 DholeraDB::insertLead($newLead);
 
-// 2. Save to data/leads.csv & root leads.csv (for Excel Export)
+// 3. Save to data/leads.csv & root leads.csv (for Excel Export)
 $csvFiles = [$dataDir . '/leads.csv', __DIR__ . '/leads.csv'];
 foreach ($csvFiles as $csvFile) {
     $isNew = !file_exists($csvFile);
@@ -193,7 +207,7 @@ foreach ($csvFiles as $csvFile) {
             $newLead['id'],
             $timestamp,
             $name,
-            $phoneClean,
+            '+91 ' . $phoneClean,
             $interest,
             $budget,
             $enquirySource,

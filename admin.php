@@ -87,16 +87,36 @@ $recentVisitors = [];
 if ($isLoggedIn) {
     $dataDir = __DIR__ . '/data';
 
-    // Load Leads (From MySQL DB if connected, fallback to JSON)
+    // Load Leads (Dual Storage: DB + JSON combined to guarantee zero data loss)
+    $leads = [];
+    $leadsById = [];
+
+    // 1. Try DB first if available
     $dbLeads = DholeraDB::getLeads();
-    if ($dbLeads !== null) {
-        $leads = $dbLeads;
-    } else {
-        $leadsFile = $dataDir . '/leads.json';
-        if (file_exists($leadsFile)) {
-            $leads = @json_decode(file_get_contents($leadsFile), true) ?: [];
+    if (!empty($dbLeads)) {
+        foreach ($dbLeads as $l) {
+            $id = $l['id'] ?? '';
+            if ($id) {
+                $leadsById[$id] = $l;
+            }
         }
     }
+
+    // 2. Always merge from data/leads.json
+    $leadsFile = $dataDir . '/leads.json';
+    if (file_exists($leadsFile)) {
+        $jsonLeads = @json_decode(file_get_contents($leadsFile), true) ?: [];
+        foreach ($jsonLeads as $l) {
+            $id = $l['id'] ?? '';
+            if ($id && !isset($leadsById[$id])) {
+                $leadsById[$id] = $l;
+            } elseif (!$id) {
+                $leadsById[uniqid('ld_')] = $l;
+            }
+        }
+    }
+
+    $leads = array_values($leadsById);
 
     // Load Traffic Stats
     $statsFile = $dataDir . '/traffic_stats.json';
@@ -655,11 +675,21 @@ $totalLeads = count($leads);
                 elseif (stripos($src, 'insta') !== false) $badgeClass = 'badge-insta';
                 elseif (stripos($src, 'meta') !== false || stripos($src, 'facebook') !== false) $badgeClass = 'badge-meta';
                 elseif (stripos($src, 'organic') !== false) $badgeClass = 'badge-organic';
+
+                // Extract strict 10 digits for dialing & clean display with +91
+                $rawPhone = $lead['phone'] ?? '';
+                $digitsPhone = preg_replace('/\D/', '', $rawPhone);
+                if (strlen($digitsPhone) > 10 && (substr($digitsPhone, 0, 2) === '91' || substr($digitsPhone, 0, 1) === '0')) {
+                    $digitsPhone = substr($digitsPhone, -10);
+                }
+                $displayPhone = '+91 ' . (strlen($digitsPhone) === 10 ? preg_replace('/(\d{5})(\d{5})/', '$1 $2', $digitsPhone) : $rawPhone);
               ?>
                 <tr>
                   <td style="color: var(--text-muted); font-size: 0.8rem;"><?php echo htmlspecialchars($lead['time'] ?? 'Recent'); ?></td>
                   <td class="lead-name"><?php echo htmlspecialchars($lead['name'] ?? 'Visitor'); ?></td>
-                  <td class="lead-phone">+91 <?php echo htmlspecialchars($lead['phone'] ?? ''); ?></td>
+                  <td class="lead-phone">
+                    <span style="font-weight: 700; color: #4ade80; font-family: monospace; font-size: 0.92rem;"><?php echo htmlspecialchars($displayPhone); ?></span>
+                  </td>
                   <td class="lead-interest">
                     <?php echo htmlspecialchars($lead['interest'] ?? 'Dholera Plots'); ?>
                     <?php if (!empty($lead['budget'])): ?>
@@ -677,10 +707,10 @@ $totalLeads = count($leads);
                   <td style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-<?php echo ($lead['device'] ?? '') === 'Mobile' ? 'mobile-screen' : 'laptop'; ?>"></i> <?php echo htmlspecialchars($lead['device'] ?? 'Mobile'); ?></td>
                   <td>
                     <div class="lead-actions">
-                      <a href="tel:+91<?php echo htmlspecialchars($lead['phone'] ?? ''); ?>" class="btn-act btn-act-call" title="Call Customer">
+                      <a href="tel:+91<?php echo htmlspecialchars($digitsPhone); ?>" class="btn-act btn-act-call" title="Call Customer">
                         <i class="fa-solid fa-phone"></i> Call
                       </a>
-                      <a href="https://api.whatsapp.com/send?phone=91<?php echo htmlspecialchars($lead['phone'] ?? ''); ?>&text=<?php echo urlencode('Hi ' . ($lead['name'] ?? '') . ', thank you for inquiring about Dholera Smart City plots on our website. How can I help you today?'); ?>" target="_blank" class="btn-act btn-act-wa" title="WhatsApp Customer">
+                      <a href="https://api.whatsapp.com/send?phone=91<?php echo htmlspecialchars($digitsPhone); ?>&text=<?php echo urlencode('Hi ' . ($lead['name'] ?? '') . ', thank you for inquiring about Dholera Smart City plots on our website. How can I help you today?'); ?>" target="_blank" class="btn-act btn-act-wa" title="WhatsApp Customer">
                         <i class="fa-brands fa-whatsapp"></i> Chat
                       </a>
                       <a href="admin.php?action=delete_lead&id=<?php echo urlencode($lead['id'] ?? ''); ?>" onclick="return confirm('Are you sure you want to delete this lead?');" class="btn-act" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 5px 8px;" title="Delete Lead">
