@@ -534,17 +534,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 5. Header Box Shadow on Scroll
+  // 5. Header Box Shadow & Desktop Floating Actions on Scroll (Zero Overlap in Hero)
   const header = document.querySelector('.header');
-  if (header) {
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 40) {
+  const desktopFloatingActions = document.querySelector('.desktop-floating-actions');
+  const updateScrollElements = () => {
+    const scrollY = window.scrollY || window.pageYOffset;
+    if (header) {
+      if (scrollY > 40) {
         header.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.1)';
       } else {
         header.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.06)';
       }
-    });
-  }
+    }
+    if (desktopFloatingActions) {
+      if (scrollY > 160) {
+        desktopFloatingActions.classList.add('is-visible');
+      } else {
+        desktopFloatingActions.classList.remove('is-visible');
+      }
+    }
+  };
+  window.addEventListener('scroll', updateScrollElements, { passive: true });
+  updateScrollElements();
 
 
 
