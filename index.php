@@ -226,24 +226,23 @@ require_once __DIR__ . '/includes/header.php';
   <section class="hero-banner-section" id="home">
     <h1 class="visually-hidden">Dholera Smart City Plots - Residential &amp; Industrial Land for Sale in Dholera SIR</h1>
     
-    <!-- Mobile Banner Image (Visible on tablets & mobile screens < 992px) -->
-    <div class="hero-mobile-banner d-lg-none">
+    <div class="hero-banner-wrapper">
+      <!-- Only ONE Banner Image (No duplicate, no background image clash) -->
       <img src="assets/images/banner.png?v=<?php echo time(); ?>" 
-           alt="Dholera Smart City - Greenfield Industrial Smart City" 
-           class="hero-mobile-banner-img" 
+           alt="Invest in Residential &amp; Industrial Plots in Dholera Smart City" 
+           class="hero-banner-main-img" 
            loading="eager" 
            fetchpriority="high"
            width="1890" 
            height="772">
-    </div>
 
-    <!-- Main Container with Right-Aligned Lead Form Card -->
-    <div class="hero-banner-container">
-      <div class="container hero-content-container">
-        <div class="row align-items-center justify-content-end">
-          <!-- Right Column: Lead Form Card -->
-          <div class="col-xl-5 col-lg-5 col-md-10 col-12 ms-auto hero-form-col">
-            <div class="hero-lead-card shadow-lg">
+      <!-- Right-Side Form Overlay -->
+      <div class="hero-banner-form-overlay">
+        <div class="container-fluid hero-banner-container-fluid">
+          <div class="row align-items-center justify-content-end m-0">
+            <!-- Right Column: Lead Form Card -->
+            <div class="col-xxl-4 col-xl-4 col-lg-5 col-md-11 col-12 ms-auto hero-form-col p-0">
+              <div class="hero-lead-card shadow-lg">
               <!-- Header -->
               <div class="hlc-header">
                 <div class="hlc-header-icon">
@@ -346,7 +345,8 @@ require_once __DIR__ . '/includes/header.php';
         </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
   <!-- ======================================================================
          4. QUICK CATEGORY BOXES (RESIDENTIAL & INDUSTRIAL)
