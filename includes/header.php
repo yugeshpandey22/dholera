@@ -10,7 +10,7 @@ require_once __DIR__ . '/tracker.php';
 
 $PAGE_TITLE       = $PAGE_TITLE ?? "Dholera Smart City Plots | Residential & Industrial Land in Dholera SIR";
 $PAGE_DESCRIPTION = $PAGE_DESCRIPTION ?? ($PAGE_DESC ?? "Explore prime Dholera Smart City plots for sale. Verified Dholera residential plots & industrial plots in Dholera SIR Gujarat.");
-$PAGE_KEYWORDS    = $PAGE_KEYWORDS ?? "Dholera Smart City plots, Dholera residential plots, Dholera industrial plots, Plots for sale in Dholera, Dholera SIR plots";
+$PAGE_KEYWORDS    = $PAGE_KEYWORDS ?? "Dholera Smart City plots, Dholera residential plots, Dholera industrial plots, Plots for sale in Dholera, Dholera SIR plots, Dholera property investment, Buy land in Dholera, Dholera plots price, Dholera land investment, Dholera property for sale, Plots near Dholera Airport, Dholera Expressway plots";
 $PAGE_CANONICAL   = $PAGE_CANONICAL ?? ($CANONICAL_URL . ($CURRENT_PAGE_SLUG ?? ''));
 $PAGE_IMAGE       = $PAGE_IMAGE ?? ($CANONICAL_URL . "assets/images/dholera-hero.jpg");
 $ACTIVE_NAV       = $ACTIVE_NAV ?? 'home';

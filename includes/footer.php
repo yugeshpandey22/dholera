@@ -93,27 +93,6 @@ if (!isset($PHONE_RAW)) {
         </div>
       </div>
 
-      <!-- SEO Keyword Cloud / Popular Property Searches in Dholera SIR -->
-      <div class="footer-seo-cloud">
-        <h5 class="seo-cloud-title"><i class="fa-solid fa-magnifying-glass text-gold"></i> Popular Real Estate Searches in Dholera SIR:</h5>
-        <div class="seo-tags-list">
-          <a href="<?php echo $BASE_URI; ?>#plots" title="Dholera Smart City plots for sale">Dholera Smart City plots</a>
-          <a href="<?php echo $BASE_URI; ?>residential-plots" title="Dholera residential plots in TP1 &amp; TP2">Dholera residential plots</a>
-          <a href="<?php echo $BASE_URI; ?>industrial-plots" title="Dholera industrial plots on highway">Dholera industrial plots</a>
-          <a href="<?php echo $BASE_URI; ?>#plots" title="Plots for sale in Dholera with NA approval">Plots for sale in Dholera</a>
-          <a href="<?php echo $BASE_URI; ?>#why-invest" title="Dholera SIR plots investment">Dholera SIR plots</a>
-          <a href="<?php echo $BASE_URI; ?>why-invest" title="Dholera property investment high ROI">Dholera property investment</a>
-          <a href="<?php echo $BASE_URI; ?>#contact" title="Buy land in Dholera SIR">Buy land in Dholera</a>
-          <a href="<?php echo $BASE_URI; ?>pricing" title="Latest Dholera plots price per sq yard">Dholera plots price</a>
-          <a href="<?php echo $BASE_URI; ?>why-invest" title="Dholera land investment benefits">Dholera land investment</a>
-          <a href="<?php echo $BASE_URI; ?>#plots" title="Dholera property for sale">Dholera property for sale</a>
-          <a href="<?php echo $BASE_URI; ?>dholera-international-airport" title="Plots near Dholera International Airport">Plots near Dholera Airport</a>
-          <a href="<?php echo $BASE_URI; ?>dholera-expressway" title="Land near Ahmedabad Dholera Expressway">Dholera Expressway plots</a>
-          <a href="<?php echo $BASE_URI; ?>swastik" title="Mayur Swastik II Kamiyala Road">Mayur Swastik II</a>
-          <a href="<?php echo $BASE_URI; ?>residential-plots" title="Mayur Signature 2 Rojka">Mayur Signature 2</a>
-          <a href="<?php echo $BASE_URI; ?>industrial-plots" title="Mayur Business Park Haripura">Mayur Business Park</a>
-        </div>
-      </div>
 
       <!-- Bottom Bar -->
       <div class="footer-bottom">

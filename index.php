@@ -120,6 +120,49 @@ ob_start();
         "description": "Leading real estate advisory specializing in Dholera Smart City plots, Dholera residential plots, Dholera industrial plots, plots for sale in Dholera, and high-ROI Dholera property investment in Dholera SIR, Gujarat.",
         "telephone": "<?php echo $PHONE_RAW; ?>",
         "priceRange": "₹₹",
+        "areaServed": {
+          "@type": "AdministrativeArea",
+          "name": "Dholera Special Investment Region (SIR), Gujarat, India"
+        },
+        "knowsAbout": [
+          "Dholera Smart City plots",
+          "Dholera residential plots",
+          "Dholera industrial plots",
+          "Plots for sale in Dholera",
+          "Dholera SIR plots",
+          "Dholera property investment",
+          "Buy land in Dholera",
+          "Dholera plots price",
+          "Dholera land investment",
+          "Dholera property for sale",
+          "Plots near Dholera Airport",
+          "Dholera Expressway plots",
+          "Mayur Swastik II",
+          "Mayur Signature 2",
+          "Mayur Business Park"
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Dholera Land & Plot Opportunities",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Dholera Residential Plots for Sale",
+                "description": "Verified clear-title residential plots in Dholera SIR TP1 and TP2 gated communities starting @ ₹12,450/yd."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Dholera Industrial Plots & Land Investment",
+                "description": "Heavy infrastructure industrial plots near Tata Semiconductor Fab in Dholera SIR starting @ ₹8,950/yd."
+              }
+            }
+          ]
+        },
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "TP-1 & TP-2 Activation Area, Dholera SIR",
