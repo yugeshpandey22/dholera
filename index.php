@@ -233,16 +233,12 @@ require_once __DIR__ . '/includes/header.php';
            class="hero-banner-main-img" 
            loading="eager" 
            fetchpriority="high"
-           width="1890" 
-           height="772">
+           width="3071" 
+           height="1254">
 
-      <!-- Right-Side Form Overlay -->
+      <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
       <div class="hero-banner-form-overlay">
-        <div class="container-fluid hero-banner-container-fluid">
-          <div class="row align-items-center justify-content-end m-0">
-            <!-- Right Column: Lead Form Card -->
-            <div class="col-xxl-4 col-xl-4 col-lg-5 col-md-11 col-12 ms-auto hero-form-col p-0">
-              <div class="hero-lead-card shadow-lg">
+        <div class="hero-lead-card shadow-lg">
               <!-- Header -->
               <div class="hlc-header">
                 <div class="hlc-header-icon">
@@ -343,10 +339,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
+      </section>
 
   <!-- ======================================================================
          4. QUICK CATEGORY BOXES (RESIDENTIAL & INDUSTRIAL)

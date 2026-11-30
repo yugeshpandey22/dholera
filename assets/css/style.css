@@ -1124,68 +1124,83 @@ ul {
   line-height: 0;
 }
 
-/* Single main banner image - zero background clash */
+/* Single main banner image - 3071 x 1254 */
 .hero-banner-main-img {
   width: 100%;
   height: auto;
   display: block;
   object-fit: cover;
-  aspect-ratio: 1890 / 772;
+  aspect-ratio: 3071 / 1254;
 }
 
-/* Form overlay positioned directly over the right side of the banner */
+/* Form overlay pinned strictly to the far right on desktop */
 @media (min-width: 992px) {
   .hero-banner-form-overlay {
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    pointer-events: none;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
     z-index: 10;
-    padding-right: 2.5%;
     line-height: normal;
   }
 
-  .hero-banner-container-fluid {
-    width: 100%;
-    max-width: 1800px;
-    margin: 0 auto;
-    padding: 0 20px;
+  .hero-lead-card {
+    width: 360px;
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.35);
   }
+}
 
-  .hero-form-col {
-    pointer-events: auto;
+@media (min-width: 1400px) {
+  .hero-banner-form-overlay {
+    right: 48px;
   }
 
   .hero-lead-card {
-    background: #ffffff;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    max-width: 420px;
-    margin-left: auto;
+    width: 385px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .hero-banner-form-overlay {
+    right: 80px;
+  }
+
+  .hero-lead-card {
+    width: 410px;
+  }
+}
+
+@media (max-width: 1199px) and (min-width: 992px) {
+  .hero-banner-form-overlay {
+    right: 12px;
+  }
+
+  .hero-lead-card {
+    width: 330px;
   }
 }
 
 @media (max-width: 991px) {
   .hero-banner-form-overlay {
     position: relative;
-    pointer-events: auto;
     background: #080f1e;
     padding: 24px 16px 36px;
     line-height: normal;
+    display: flex;
+    justify-content: center;
   }
 
   .hero-lead-card {
-    background: #ffffff;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    width: 100%;
     max-width: 460px;
-    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
   }
 }
 
