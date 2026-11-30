@@ -87,9 +87,9 @@ if (!empty($routeParam) && isset($ROUTED_SECTIONS[$routeParam])) {
   $PAGE_KEYWORDS = $ROUTED_SECTIONS[$routeParam]['keywords'] . ', ' . $SITE_NAME;
   $PAGE_CANONICAL = rtrim($CANONICAL_URL, '/') . '/' . $routeParam;
 } else {
-  $PAGE_TITLE = "Dholera Smart City Plots | Residential & Industrial Land in Dholera SIR";
-  $PAGE_DESC = "Explore prime Dholera Smart City plots for sale. Verified Dholera residential plots & industrial plots in Dholera SIR Gujarat. Check latest Dholera plots price, high-ROI property investment & land for sale. Call/WhatsApp: " . $PHONE_DISPLAY . ".";
-  $PAGE_KEYWORDS = "Dholera Smart City plots, Dholera residential plots, Dholera industrial plots, Plots for sale in Dholera, Dholera SIR plots, Dholera property investment, Buy land in Dholera, Dholera plots price, Dholera land investment, Dholera property for sale, Dholera SIR smart city, Dholera international airport plots, Dholera expressway plots";
+  $PAGE_TITLE = "Dholera Smart City Plots | Buy Land & Plots for Sale in Dholera SIR | Latest Price";
+  $PAGE_DESC = "Looking to buy land in Dholera? Explore verified Dholera Smart City plots for sale. Prime Dholera residential plots (@₹12,450/yd) & industrial plots (@₹8,950/yd) in Dholera SIR. 100% NA registry, high-ROI Dholera property investment & transparent plots price. Call/WhatsApp: " . $PHONE_DISPLAY . ".";
+  $PAGE_KEYWORDS = "Dholera Smart City plots, Dholera residential plots, Dholera industrial plots, Plots for sale in Dholera, Dholera SIR plots, Dholera property investment, Buy land in Dholera, Dholera plots price, Dholera land investment, Dholera property for sale, Dholera SIR smart city, buy plot in Dholera, Dholera land rate per sq yard, Dholera real estate Gujarat";
   $PAGE_CANONICAL = $CANONICAL_URL;
 }
 ob_start();
@@ -99,13 +99,25 @@ ob_start();
   {
     "@context": "https://schema.org",
     "@graph": [{
+        "@type": "WebSite",
+        "@id": "<?php echo $CANONICAL_URL; ?>#website",
+        "url": "<?php echo $CANONICAL_URL; ?>",
+        "name": "Dholera Smart City Plots - Buy Land & Property in Dholera SIR",
+        "description": "Verified residential & industrial plots for sale in Dholera SIR Gujarat with transparent pricing and 100% NA title registry.",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "<?php echo $CANONICAL_URL; ?>?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
         "@type": "RealEstateAgent",
         "@id": "<?php echo $CANONICAL_URL; ?>#organization",
         "name": "Dholera Smart City Plots Advisory",
         "url": "<?php echo $CANONICAL_URL; ?>",
         "logo": "<?php echo $CANONICAL_URL; ?>assets/images/dholera-logo.jpg",
-        "image": "<?php echo $CANONICAL_URL; ?>assets/images/dholera-hero.jpg",
-        "description": "Leading real estate advisory specializing in Dholera Smart City plots, Dholera residential plots, and industrial land investments in Dholera SIR, Gujarat.",
+        "image": "<?php echo $CANONICAL_URL; ?>assets/images/banner.webp",
+        "description": "Leading real estate advisory specializing in Dholera Smart City plots, Dholera residential plots, Dholera industrial plots, plots for sale in Dholera, and high-ROI Dholera property investment in Dholera SIR, Gujarat.",
         "telephone": "<?php echo $PHONE_RAW; ?>",
         "priceRange": "₹₹",
         "address": {
@@ -130,7 +142,7 @@ ob_start();
       },
       {
         "@type": "ItemList",
-        "name": "Featured Dholera SIR Land & Plotted Projects",
+        "name": "Featured Dholera SIR Land & Plotted Projects for Sale",
         "description": "Government approved NA clear-title residential and industrial plotted communities in Dholera SIR.",
         "numberOfItems": 3,
         "itemListElement": [{
@@ -160,50 +172,50 @@ ob_start();
         "@type": "FAQPage",
         "mainEntity": [{
             "@type": "Question",
-            "name": "What is Dholera SIR and why is it called India's first greenfield smart city?",
+            "name": "What is the current Dholera plots price for residential and industrial land?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Dholera Special Investment Region (SIR) is India's largest planned greenfield smart city spanning 920 sq km, backed by the Government of India and the Government of Gujarat. It features underground sensor-based utilities, 22.5 sq km activation zone, expressway, and an international airport."
+              "text": "Residential plot prices in Dholera Smart City benchmark at ₹12,450 per sq. yard with clear title legal registry. Industrial plots in Dholera SIR start from ₹8,950 to ₹9,750 per sq. yard depending on location, TP scheme, and proximity to the 6-lane expressway."
             }
           },
           {
             "@type": "Question",
-            "name": "What are the details, sizes, and prices of residential plots in Rojka, Dholera?",
+            "name": "Why is Dholera property investment and Dholera land investment considered high ROI?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Our featured residential plotted community in Rojka, Dholera Smart City features 638 plots ranging from 121.20 to 724.21 sq. yds with a base rate of ₹12,450 per sq. yard, development charges of ₹1,003/yd, documentation ₹15,400, registry 5.9% male / 4.9% female, with 100% legal NA clear titles and immediate sale deed registry."
+              "text": "Dholera property investment delivers 25-35% annual capital appreciation driven by India's first semiconductor fab by Tata Electronics (₹91,000 Cr+), the upcoming Dholera International Airport, Ahmedabad 6-Lane Expressway, and Western Dedicated Freight Corridor."
             }
           },
           {
             "@type": "Question",
-            "name": "What is the current price of plots in Dholera Smart City?",
+            "name": "How can an investor buy land in Dholera SIR with clear title registry?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Residential plot prices in Dholera Smart City benchmark at ₹12,450 per sq. yard with clear title legal registry, depending on location, town planning (TP) scheme, proximity to the expressway, and road width."
+              "text": "To buy land in Dholera, investors select their preferred residential or industrial plot in approved town planning schemes (TP1 or TP2). All featured plots have pre-sanctioned NA (Non-Agricultural) clearance, verified revenue records (7/12 & Property Card), and immediate sub-registrar sale deed registration."
             }
           },
           {
             "@type": "Question",
-            "name": "Are plots for sale in Dholera legal and title clear?",
+            "name": "Where can I find verified Dholera residential plots and industrial plots for sale in Dholera?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, our listed Dholera residential and industrial plots feature 100% clear titles, government NA (Non-Agricultural) clearance, NOC approvals, and immediate registry with complete legal documentation."
+              "text": "Prime Dholera residential plots are available at Mayur Signature 2 (Rojka, 638 plots) and Mayur Swastik II (Kamiyala Road, 433 plots). High-growth Dholera industrial plots are available at Mayur Business Park (Haripura Highway, 227 plots)."
             }
           },
           {
             "@type": "Question",
-            "name": "Is Dholera a good investment for property and land?",
+            "name": "What Dholera property for sale options and plot sizes are available in TP1 & TP2?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, Dholera property investment offers exponential capital appreciation driven by mega infrastructure developments such as the Tata Semiconductor Fab, Dholera International Airport, and Ahmedabad-Dholera Expressway."
+              "text": "Available Dholera property for sale options include residential villa plots from 121 to 724 sq. yards in gated townships, and heavy industrial manufacturing plots from 327 to 5,912 sq. yards with direct highway access."
             }
           },
           {
             "@type": "Question",
-            "name": "How can I book a site visit to Dholera SIR?",
+            "name": "How can I arrange a free guided site visit to inspect Dholera SIR plots?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You can schedule a free guided site visit directly by calling +91 <?php echo $PHONE_RAW; ?> or sending a WhatsApp message to +91 <?php echo $PHONE_RAW; ?>."
+              "text": "You can schedule a free guided site visit directly by calling +91 <?php echo $PHONE_RAW; ?> or sending a WhatsApp message to +91 <?php echo $PHONE_RAW; ?>. Tours depart daily from Ahmedabad."
             }
           }
         ]
@@ -224,7 +236,7 @@ require_once __DIR__ . '/includes/header.php';
          3. HERO BANNER WITH RIGHT-SIDE LEAD CAPTURE FORM
          ====================================================================== -->
   <section class="hero-banner-section" id="home">
-    <h1 class="visually-hidden">Dholera Smart City Plots - Residential &amp; Industrial Land for Sale in Dholera SIR</h1>
+    <h1 class="visually-hidden">Dholera Smart City Plots - Buy Residential &amp; Industrial Plots for Sale in Dholera SIR | High-ROI Dholera Land &amp; Property Investment</h1>
     
     <div class="hero-banner-wrapper">
       <!-- Fast-Loading High-Performance Hero Banner (WebP + Mobile Srcset + PNG Fallback) -->
@@ -585,9 +597,9 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="section-header">
         <span class="section-tag"><i class="fa-solid fa-layer-group"></i> Verified Land Opportunities</span>
-        <h2 class="section-title">Plots for Sale in Dholera: Residential &amp; Industrial Land</h2>
+        <h2 class="section-title">Plots for Sale in Dholera: Residential &amp; Industrial Land in Dholera SIR</h2>
         <p class="section-desc">
-          Explore verified <strong>Dholera residential plots</strong>, prime gated communities, and <strong>Dholera industrial plots</strong> for sale with 100% legal NA approvals and immediate registry.
+          Looking to <strong>buy land in Dholera</strong>? Explore verified <strong>Dholera Smart City plots</strong>, prime gated <strong>Dholera residential plots</strong>, and high-growth <strong>Dholera industrial plots</strong> for sale with 100% legal NA approvals, transparent <strong>Dholera plots price</strong>, and immediate sub-registrar registry for safe <strong>Dholera property investment</strong>.
         </p>
       </div>
 
@@ -1832,6 +1844,31 @@ require_once __DIR__ . '/includes/header.php';
             <span>High ROI Corridor Backed by Govt.</span>
           </div>
         </article>
+      </div>
+
+      <!-- Property Comparison & Buying Guide Box (Targeted for Google Ranking) -->
+      <div class="seo-buying-guide-box">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-8">
+            <h3 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 10px;">
+              <i class="fa-solid fa-map-location-dot text-gold"></i> Dholera Property for Sale: How to Buy Land in Dholera SIR
+            </h3>
+            <p style="font-size: 0.9rem; color: #475569; line-height: 1.6; margin-bottom: 12px;">
+              Whether you are planning long-term <strong>Dholera land investment</strong> or searching for immediate-registry <strong>plots for sale in Dholera</strong>, our verified inventory covers prime sectors across <strong>TP1 &amp; TP2 Activation Zones</strong>. All properties come with pre-sanctioned Non-Agricultural (NA) zoning, clear title search reports, and complete mutation records. Compare transparent <strong>Dholera plots price</strong> options for residential villa plots and heavy manufacturing industrial plots with zero brokerage.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <span class="badge bg-light text-dark border p-2" style="font-size:0.78rem; font-weight:600;"><i class="fa-solid fa-circle-check text-success"></i> 100% Pre-Sanctioned NA Clear Titles</span>
+              <span class="badge bg-light text-dark border p-2" style="font-size:0.78rem; font-weight:600;"><i class="fa-solid fa-circle-check text-success"></i> Immediate Sub-Registrar Sale Deed</span>
+              <span class="badge bg-light text-dark border p-2" style="font-size:0.78rem; font-weight:600;"><i class="fa-solid fa-circle-check text-success"></i> Transparent Dholera Plots Price</span>
+              <span class="badge bg-light text-dark border p-2" style="font-size:0.78rem; font-weight:600;"><i class="fa-solid fa-circle-check text-success"></i> Free Guided Site Visit from Ahmedabad</span>
+            </div>
+          </div>
+          <div class="col-lg-4 text-lg-end text-center">
+            <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-lg w-100" style="font-weight: 800; border-radius: 50px; padding: 12px 20px; font-size: 0.95rem;">
+              <i class="fa-brands fa-whatsapp fa-lg"></i> Get Price List &amp; Map
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
