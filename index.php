@@ -474,7 +474,7 @@ require_once __DIR__ . '/includes/header.php';
         <!-- Left Column: Video Box & Key Stats -->
         <div class="about-left-col">
           <div class="about-img-box about-video-box">
-            <video id="aboutVideoPlayer" class="about-video" autoplay muted loop playsinline preload="auto" poster="assets/images/dholera-hero.jpg">
+            <video id="aboutVideoPlayer" class="about-video" autoplay muted loop playsinline preload="auto" poster="assets/images/dholera-hero.jpg?v=3.1">
               <source src="assets/images/video.mp4" type="video/mp4">
             </video>
 
@@ -1350,9 +1350,12 @@ require_once __DIR__ . '/includes/header.php';
 
       <div class="gallery-grid">
         <div class="gallery-item">
-          <img src="assets/images/dholera-hero.jpg" alt="Dholera Smart City Skyline and Central Business District" loading="lazy">
+          <picture class="gallery-picture">
+            <source srcset="assets/images/dholera-hero.webp?v=3.1" type="image/webp">
+            <img src="assets/images/dholera-hero.jpg?v=3.1" alt="Dholera Smart City ABCD Building and Futuristic CBD" loading="lazy">
+          </picture>
           <div class="gallery-overlay">
-            <span class="gallery-caption">Futuristic CBD & Waterways</span>
+            <span class="gallery-caption">ABCD Building &amp; Futuristic CBD</span>
           </div>
         </div>
 
