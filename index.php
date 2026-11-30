@@ -300,14 +300,14 @@ require_once __DIR__ . '/includes/header.php';
                     </select>
                   </div>
 
-                  <!-- Primary CTA Button -->
-                  <button type="submit" id="heroSubmitBtn" class="btn btn-hero-submit w-100 mb-2">
+                  <!-- Primary CTA Button (Golden Pill) -->
+                  <button type="submit" id="heroSubmitBtn" class="btn btn-hero-submit w-100">
                     <span>Get Latest Price &amp; Project Details</span>
                     <i class="fa-solid fa-arrow-right ms-2"></i>
                   </button>
 
-                  <!-- Secondary WhatsApp CTA Button -->
-                  <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-hero-whatsapp w-100 mb-3">
+                  <!-- Secondary WhatsApp CTA Button (Green Pill) -->
+                  <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-hero-whatsapp w-100">
                     <i class="fa-brands fa-whatsapp fa-lg"></i>
                     <span>WhatsApp Now</span>
                   </a>

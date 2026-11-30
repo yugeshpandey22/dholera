@@ -1133,12 +1133,12 @@ ul {
   aspect-ratio: 3071 / 1254;
 }
 
-/* Form overlay pinned strictly to the far right on desktop (positioned higher up in sky zone) */
+/* Form overlay pinned strictly to the far right on desktop (positioned high in open sky zone) */
 @media (min-width: 992px) {
   .hero-banner-form-overlay {
     position: absolute;
-    top: 20px;
-    right: 20px;
+    top: 14px;
+    right: 18px;
     transform: none;
     z-index: 10;
     line-height: normal;
@@ -1147,54 +1147,54 @@ ul {
   .hero-lead-card {
     width: 350px;
     background: #ffffff;
-    border-radius: 16px;
+    border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45), 0 0 1px rgba(255, 255, 255, 0.4);
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.42), 0 0 1px rgba(255, 255, 255, 0.4);
     border: 1px solid rgba(255, 255, 255, 0.35);
   }
 }
 
 @media (min-width: 1200px) {
   .hero-banner-form-overlay {
-    top: 24px;
-    right: 32px;
+    top: 16px;
+    right: 28px;
   }
 
   .hero-lead-card {
-    width: 365px;
+    width: 360px;
   }
 }
 
 @media (min-width: 1400px) {
   .hero-banner-form-overlay {
-    top: 28px;
-    right: 48px;
+    top: 20px;
+    right: 44px;
   }
 
   .hero-lead-card {
-    width: 380px;
+    width: 375px;
   }
 }
 
 @media (min-width: 1800px) {
   .hero-banner-form-overlay {
-    top: 36px;
-    right: 80px;
+    top: 26px;
+    right: 76px;
   }
 
   .hero-lead-card {
-    width: 410px;
+    width: 400px;
   }
 }
 
 @media (max-width: 1199px) and (min-width: 992px) {
   .hero-banner-form-overlay {
-    top: 14px;
-    right: 12px;
+    top: 10px;
+    right: 10px;
   }
 
   .hero-lead-card {
-    width: 320px;
+    width: 315px;
   }
 }
 
@@ -1212,7 +1212,7 @@ ul {
     width: 100%;
     max-width: 460px;
     background: #ffffff;
-    border-radius: 18px;
+    border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
   }
@@ -1220,7 +1220,7 @@ ul {
 
 .hlc-header {
   background: #0c1b33;
-  padding: 13px 18px;
+  padding: 11px 16px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1228,7 +1228,7 @@ ul {
 }
 
 .hlc-header-icon {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   color: #fbbf24;
   display: flex;
   align-items: center;
@@ -1236,7 +1236,7 @@ ul {
 
 .hlc-header-title {
   color: #ffffff;
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
   margin: 0;
   line-height: 1.25;
@@ -1244,7 +1244,7 @@ ul {
 }
 
 .hlc-body {
-  padding: 12px 16px 10px;
+  padding: 12px 16px 18px;
   background: #ffffff;
 }
 
@@ -1258,6 +1258,7 @@ ul {
   transition: all 0.2s ease;
   overflow: hidden;
   margin-bottom: 7px !important;
+  height: 38px;
 }
 
 .hlc-input-wrap:focus-within {
@@ -1312,8 +1313,8 @@ ul {
 .hlc-select {
   border: none;
   background: transparent;
-  padding: 7px 10px 7px 0;
-  font-size: 0.85rem;
+  padding: 6px 10px 6px 0;
+  font-size: 0.84rem;
   font-weight: 500;
   color: #0f172a;
   outline: none;
@@ -1338,38 +1339,44 @@ ul {
   padding-left: 0;
 }
 
-/* Primary Form Button (Golden/Orange gradient with arrow) */
+/* Primary Form Button (Golden/Orange gradient with arrow - Modern Pill Shape) */
 .btn-hero-submit {
   background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 60%, #f59e0b 100%);
-  color: #0f172a;
+  color: #0f172a !important;
   font-weight: 800;
   font-size: 0.92rem;
-  padding: 9px 14px;
-  border-radius: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 50px !important;
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: all 0.25s ease;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  margin-top: 4px;
+  margin-bottom: 10px !important;
+  text-decoration: none;
+  width: 100%;
 }
 
 .btn-hero-submit:hover {
   background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-  color: #0f172a;
+  color: #0f172a !important;
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(245, 158, 11, 0.55);
+  box-shadow: 0 7px 18px rgba(245, 158, 11, 0.5);
 }
 
-/* Secondary CTA Button (WhatsApp green) */
+/* Secondary CTA Button (WhatsApp green - Modern Pill Shape) */
 .btn-hero-whatsapp {
-  background: #22c55e;
-  color: #ffffff;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  color: #ffffff !important;
   font-weight: 700;
-  font-size: 0.88rem;
-  padding: 8px 14px;
-  border-radius: 8px;
+  font-size: 0.90rem;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 50px !important;
   border: none;
   display: flex;
   align-items: center;
@@ -1377,24 +1384,26 @@ ul {
   gap: 8px;
   text-decoration: none;
   transition: all 0.25s ease;
-  box-shadow: 0 3px 12px rgba(34, 197, 94, 0.35);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+  margin-bottom: 12px !important;
+  width: 100%;
 }
 
 .btn-hero-whatsapp:hover {
-  background: #16a34a;
-  color: #ffffff;
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff !important;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.45);
+  box-shadow: 0 7px 16px rgba(34, 197, 94, 0.45);
 }
 
-/* Bottom Trust Icons Strip (4 items) */
+/* Bottom Trust Icons Strip (4 items with comfortable bottom spacing) */
 .hlc-trust-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   padding-top: 10px;
-  border-top: 1px solid #e2e8f0;
-  margin-top: 4px;
+  border-top: 1px solid #f1f5f9;
+  margin-top: 2px;
 }
 
 .hlc-trust-item {
@@ -1402,33 +1411,33 @@ ul {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 2px;
+  gap: 3px;
 }
 
 .hlc-trust-icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: #f1f5f9;
   color: #0f172a;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   transition: all 0.2s ease;
 }
 
 .hlc-trust-item:hover .hlc-trust-icon {
   background: #fbbf24;
   color: #0f172a;
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .hlc-trust-label {
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: #475569;
-  line-height: 1.15;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.18;
 }
 
 /* Success Alert */
