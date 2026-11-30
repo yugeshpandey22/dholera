@@ -1105,6 +1105,45 @@ ul {
 }
 
 /* ==========================================================================
+   CLEAN HERO BANNER SECTION (FULL-WIDTH BANNER.PNG - ZERO TEXT OVERLAY)
+   ========================================================================== */
+.hero-clean-section {
+  position: relative;
+  width: 100%;
+  background: #080f1e;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+
+.hero-clean-wrap {
+  width: 100%;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+
+.hero-clean-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  transition: opacity 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .hero-clean-img {
+    width: 100%;
+    height: auto;
+    min-height: 160px;
+    object-fit: cover;
+    object-position: left center;
+  }
+}
+
+/* ==========================================================================
    HERO SECTION (BANNER WITH TEXT, BADGES & CTAs)
    ========================================================================== */
 .hero-section {

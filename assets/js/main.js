@@ -630,7 +630,55 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 8. Mirrikh Group Special Offer Modal / Popup (Center Over Hero)
+  // 8. Comprehensive Indian Mobile Number Validator (Matching strict backend rules)
+  function validateIndianMobileNumber(raw) {
+    let clean = (raw || '').replace(/\D/g, '');
+    if (clean.length > 10 && (clean.startsWith('91') || clean.startsWith('0'))) {
+      clean = clean.replace(/^(91|0)/, '');
+    }
+    clean = clean.slice(0, 10);
+
+    if (clean.length < 10) {
+      return { valid: false, clean, message: `${10 - clean.length} more digit${10 - clean.length > 1 ? 's' : ''} required` };
+    }
+    if (!/^[6-9]/.test(clean)) {
+      return { valid: false, clean, message: 'Must start with 6, 7, 8 or 9 (Indian Mobile)' };
+    }
+    // Reject identical 10 digits (9999999999, 8888888888)
+    if (/^(\d)\1{9}$/.test(clean)) {
+      return { valid: false, clean, message: 'Please enter genuine mobile number (repeated digits)' };
+    }
+    // Reject 6 or more consecutive identical digits (9999991234, 9000000123)
+    if (/(\d)\1{5,}/.test(clean)) {
+      return { valid: false, clean, message: 'Please enter valid mobile number (unrealistic repetition)' };
+    }
+    // Reject repetitive 2-digit patterns (9898989898, 9797979797, 9191919191)
+    if (/^(\d{2})\1{4}$/.test(clean)) {
+      return { valid: false, clean, message: 'Please enter genuine mobile number (pattern detected)' };
+    }
+    // Reject repetitive 3-digit patterns (9879879879)
+    if (/^(\d{3})\1{2}\d$/.test(clean)) {
+      return { valid: false, clean, message: 'Please enter genuine mobile number (pattern detected)' };
+    }
+    // Reject 7 or more trailing zeros
+    if (/^[6-9]0{7,}$/.test(clean)) {
+      return { valid: false, clean, message: 'Please enter genuine mobile number' };
+    }
+    // Blacklisted dummy sequences
+    const blacklisted = [
+      '1234567890', '0123456789', '9876543210', '8765432109', '7654321098',
+      '6789012345', '9123456789', '9898989898', '9797979797', '9090909090',
+      '8989898989', '7878787878', '6767676767', '9999988888', '8888899999',
+      '9876500000', '9876598765', '9988776655', '9012345678'
+    ];
+    if (blacklisted.includes(clean)) {
+      return { valid: false, clean, message: 'Please enter genuine 10-digit mobile number' };
+    }
+
+    return { valid: true, clean, message: '✓ Sahi 10-digit Indian Mobile Verified' };
+  }
+
+  // Mirrikh Group Special Offer Modal / Popup (if present)
   const promoModal = document.getElementById('promoOfferModal');
   const promoCloseBtn = document.getElementById('promoModalCloseBtn');
   const promoSkipBtn = document.getElementById('promoModalSkipBtn');
@@ -655,54 +703,6 @@ document.addEventListener('DOMContentLoaded', () => {
         closePromo();
       }
     });
-
-    // Comprehensive Indian Mobile Number Validator (Matching strict backend rules)
-    function validateIndianMobileNumber(raw) {
-      let clean = (raw || '').replace(/\D/g, '');
-      if (clean.length > 10 && (clean.startsWith('91') || clean.startsWith('0'))) {
-        clean = clean.replace(/^(91|0)/, '');
-      }
-      clean = clean.slice(0, 10);
-
-      if (clean.length < 10) {
-        return { valid: false, clean, message: `${10 - clean.length} more digit${10 - clean.length > 1 ? 's' : ''} required` };
-      }
-      if (!/^[6-9]/.test(clean)) {
-        return { valid: false, clean, message: 'Must start with 6, 7, 8 or 9 (Indian Mobile)' };
-      }
-      // Reject identical 10 digits (9999999999, 8888888888)
-      if (/^(\d)\1{9}$/.test(clean)) {
-        return { valid: false, clean, message: 'Please enter genuine mobile number (repeated digits)' };
-      }
-      // Reject 6 or more consecutive identical digits (9999991234, 9000000123)
-      if (/(\d)\1{5,}/.test(clean)) {
-        return { valid: false, clean, message: 'Please enter valid mobile number (unrealistic repetition)' };
-      }
-      // Reject repetitive 2-digit patterns (9898989898, 9797979797, 9191919191)
-      if (/^(\d{2})\1{4}$/.test(clean)) {
-        return { valid: false, clean, message: 'Please enter genuine mobile number (pattern detected)' };
-      }
-      // Reject repetitive 3-digit patterns (9879879879)
-      if (/^(\d{3})\1{2}\d$/.test(clean)) {
-        return { valid: false, clean, message: 'Please enter genuine mobile number (pattern detected)' };
-      }
-      // Reject 7 or more trailing zeros
-      if (/^[6-9]0{7,}$/.test(clean)) {
-        return { valid: false, clean, message: 'Please enter genuine mobile number' };
-      }
-      // Blacklisted dummy sequences
-      const blacklisted = [
-        '1234567890', '0123456789', '9876543210', '8765432109', '7654321098',
-        '6789012345', '9123456789', '9898989898', '9797979797', '9090909090',
-        '8989898989', '7878787878', '6767676767', '9999988888', '8888899999',
-        '9876500000', '9876598765', '9988776655', '9012345678'
-      ];
-      if (blacklisted.includes(clean)) {
-        return { valid: false, clean, message: 'Please enter genuine 10-digit mobile number' };
-      }
-
-      return { valid: true, clean, message: '✓ Sahi 10-digit Indian Mobile Verified' };
-    }
 
     // Lead Inquiry Form Submission Handler
     window.handlePromoFormSubmit = function(e) {
