@@ -113,3 +113,9 @@ $INDUSTRIAL_BASE_RATE    = 9750;
 // 🔐 Admin Dashboard Security Credentials (Change anytime here)
 $ADMIN_USERNAME = "admin";
 $ADMIN_PASSWORD = "dholera@2026";
+
+// 🔗 MineCRM Integration (https://minecrm.in - Central Lead CRM Sync)
+$MINECRM_ENABLED       = true;
+$MINECRM_WEBHOOK_TOKEN = "wh_2fd8caa30aedd1bab32e078cc9039e95";
+$MINECRM_WEBHOOK_URL   = "https://minecrm.in/webhooks/lead.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN);
+$MINECRM_PIXEL_URL     = "https://minecrm.in/webhooks/pixel.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN);

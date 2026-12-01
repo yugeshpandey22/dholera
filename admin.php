@@ -11,6 +11,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/minecrm_helper.php';
 
 $adminUser = $ADMIN_USERNAME ?? 'admin';
 $adminPass = $ADMIN_PASSWORD ?? 'dholera@2026';
@@ -63,7 +64,95 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete_lead' && !empty($_GET[
     exit;
 }
 
-// 3. Handle Login Submission
+// 4. Handle 1-Click Historical Sync to MineCRM
+if (isset($_GET['action']) && $_GET['action'] === 'sync_minecrm') {
+    if (empty($_SESSION['dholera_admin'])) {
+        header('Location: admin.php');
+        exit;
+    }
+
+    $dataDir = __DIR__ . '/data';
+    $leadsFile = $dataDir . '/leads.json';
+    $leadsById = [];
+
+    foreach (DholeraDB::getLeads() as $l) {
+        if (!empty($l['id'])) $leadsById[$l['id']] = $l;
+    }
+    $jsonLeads = file_exists($leadsFile) ? (@json_decode(file_get_contents($leadsFile), true) ?: []) : [];
+    foreach ($jsonLeads as $l) {
+        if (!empty($l['id'])) {
+            $leadsById[$l['id']] = array_merge($leadsById[$l['id']] ?? [], $l);
+        } else {
+            $leadsById[uniqid('ld_')] = $l;
+        }
+    }
+
+    // Fallback: include any historical leads from data/leads.csv or root leads.csv
+    foreach ([$dataDir . '/leads.csv', __DIR__ . '/leads.csv'] as $csvPath) {
+        if (!file_exists($csvPath)) continue;
+        if (($fp = @fopen($csvPath, 'r')) !== false) {
+            $header = fgetcsv($fp, 0, ',', '"', '\\');
+            while (($row = fgetcsv($fp, 0, ',', '"', '\\')) !== false) {
+                $cid = trim((string)($row[0] ?? ''));
+                $cPhone = trim((string)($row[3] ?? ''));
+                if ($cPhone === '' || isset($leadsById[$cid])) continue;
+                $leadsById[$cid ?: uniqid('csv_')] = [
+                    'id'             => $cid,
+                    'time'           => trim((string)($row[1] ?? '')),
+                    'name'           => trim((string)($row[2] ?? 'Website Visitor')),
+                    'phone'          => $cPhone,
+                    'interest'       => trim((string)($row[4] ?? '')),
+                    'budget'         => trim((string)($row[5] ?? '')),
+                    'enquiry_source' => trim((string)($row[6] ?? '')),
+                    'form'           => trim((string)($row[7] ?? 'CSV')),
+                    'source'         => trim((string)($row[8] ?? 'Website')),
+                    'device'         => trim((string)($row[9] ?? '')),
+                ];
+            }
+            fclose($fp);
+        }
+    }
+
+    $syncedNew = 0;
+    $skippedDup = 0;
+    $failedCount = 0;
+
+    foreach ($leadsById as $key => &$leadItem) {
+        $res = sendLeadToMineCRM($leadItem, true);
+        if ($res['ok']) {
+            if ($res['status'] === 'duplicate_skipped') {
+                $skippedDup++;
+            } else {
+                $syncedNew++;
+            }
+            $leadItem['crm_synced'] = true;
+            if (!empty($res['lead_id'])) {
+                $leadItem['crm_lead_id'] = $res['lead_id'];
+            }
+        } else {
+            $failedCount++;
+        }
+    }
+    unset($leadItem);
+
+    if (!empty($jsonLeads)) {
+        foreach ($jsonLeads as &$jl) {
+            $jid = $jl['id'] ?? '';
+            if ($jid && isset($leadsById[$jid])) {
+                $jl['crm_synced'] = $leadsById[$jid]['crm_synced'] ?? false;
+                $jl['crm_lead_id'] = $leadsById[$jid]['crm_lead_id'] ?? null;
+            }
+        }
+        unset($jl);
+        @file_put_contents($leadsFile, json_encode($jsonLeads, JSON_PRETTY_PRINT));
+    }
+
+    $_SESSION['crm_sync_flash'] = "MineCRM Sync Complete: {$syncedNew} newly pushed, {$skippedDup} already existed in MineCRM" . ($failedCount > 0 ? ", {$failedCount} failed." : ".");
+    header('Location: admin.php');
+    exit;
+}
+
+// 5. Handle Login Submission
 $loginError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
     $u = trim($_POST['username'] ?? '');
@@ -507,6 +596,9 @@ $totalLeads = count($leads);
       </div>
     </div>
     <div class="dash-actions">
+      <a href="admin.php?action=sync_minecrm" class="btn-nav" style="background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.45);" title="Push all leads to MineCRM.in">
+        <i class="fa-solid fa-cloud-arrow-up"></i> <span>Sync to MineCRM</span>
+      </a>
       <a href="admin.php?action=export_csv" class="btn-nav btn-nav-gold" title="Download all leads in CSV/Excel">
         <i class="fa-solid fa-file-excel"></i> <span>Export Leads CSV</span>
       </a>
@@ -520,6 +612,14 @@ $totalLeads = count($leads);
   </header>
 
   <main class="dash-container">
+    <?php if (!empty($_SESSION['crm_sync_flash'])): ?>
+      <div style="background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; padding: 12px 18px; border-radius: 12px; margin-bottom: 18px; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <span><i class="fa-solid fa-circle-check"></i> <?php echo htmlspecialchars($_SESSION['crm_sync_flash']); ?></span>
+        <a href="https://minecrm.in/admin/leads.php" target="_blank" class="btn-nav" style="background: #22c55e; color: #052e16; border: none; padding: 5px 12px; font-size: 0.78rem;">Open MineCRM &rarr;</a>
+      </div>
+      <?php unset($_SESSION['crm_sync_flash']); ?>
+    <?php endif; ?>
+
     <!-- Stat Metrics -->
     <div class="stats-grid">
       <!-- Card 1: Today Visitors -->
@@ -641,9 +741,14 @@ $totalLeads = count($leads);
     <div class="panel-card" style="margin-bottom: 24px;">
       <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-address-book" style="color: var(--green);"></i> Customer Leads &amp; Inquiries (<?php echo count($leads); ?>)</h3>
-        <a href="admin.php?action=export_csv" class="btn-nav btn-nav-gold" style="font-size: 0.76rem; padding: 6px 12px;">
-          <i class="fa-solid fa-download"></i> Download CSV
-        </a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="admin.php?action=sync_minecrm" class="btn-nav" style="font-size: 0.76rem; padding: 6px 12px; background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.4);">
+            <i class="fa-solid fa-rotate"></i> Sync All to MineCRM
+          </a>
+          <a href="admin.php?action=export_csv" class="btn-nav btn-nav-gold" style="font-size: 0.76rem; padding: 6px 12px;">
+            <i class="fa-solid fa-download"></i> Download CSV
+          </a>
+        </div>
       </div>
 
       <?php if (empty($leads)): ?>
@@ -703,6 +808,9 @@ $totalLeads = count($leads);
                     <span class="badge-src <?php echo $badgeClass; ?>">
                       <i class="fa-solid fa-bullseye"></i> <?php echo htmlspecialchars($src); ?>
                     </span>
+                    <?php if (!empty($lead['crm_synced'])): ?>
+                      <div style="font-size:0.7rem; color:#4ade80; margin-top:4px; font-weight:700;"><i class="fa-solid fa-cloud-check"></i> MineCRM Synced<?php echo !empty($lead['crm_lead_id']) ? ' #' . (int)$lead['crm_lead_id'] : ''; ?></div>
+                    <?php endif; ?>
                   </td>
                   <td style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-<?php echo ($lead['device'] ?? '') === 'Mobile' ? 'mobile-screen' : 'laptop'; ?>"></i> <?php echo htmlspecialchars($lead['device'] ?? 'Mobile'); ?></td>
                   <td>

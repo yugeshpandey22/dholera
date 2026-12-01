@@ -138,6 +138,10 @@ if (!isset($PHONE_RAW)) {
 
   <!-- Main JavaScript File -->
   <script src="assets/js/main.js?v=<?php echo time(); ?>"></script>
+  <?php if (!empty($MINECRM_ENABLED) && !empty($MINECRM_PIXEL_URL)): ?>
+  <!-- MineCRM Universal Ad & Website Tracking Pixel -->
+  <script src="<?php echo htmlspecialchars($MINECRM_PIXEL_URL); ?>" async></script>
+  <?php endif; ?>
   <?php if (!empty($EXTRA_SCRIPTS)) { echo $EXTRA_SCRIPTS; } ?>
 </body>
 

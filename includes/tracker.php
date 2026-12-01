@@ -16,6 +16,7 @@ if (session_status() === PHP_SESSION_NONE) {
     $utmSource   = strtolower(trim($_GET['utm_source'] ?? ''));
     $utmMedium   = strtolower(trim($_GET['utm_medium'] ?? ''));
     $utmCampaign = trim($_GET['utm_campaign'] ?? '');
+    $utmContent  = trim($_GET['utm_content'] ?? '');
     $referrer    = $_SERVER['HTTP_REFERER'] ?? '';
     $userAgent   = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
@@ -61,6 +62,20 @@ if (session_status() === PHP_SESSION_NONE) {
         $_SESSION['lead_campaign'] = $utmCampaign;
         @setcookie('dholera_lead_source', $sourceName, time() + (86400 * 30), '/');
         @setcookie('dholera_lead_source_type', $sourceType, time() + (86400 * 30), '/');
+    }
+
+    // Persist granular Ad UTM / Click IDs for MineCRM sync
+    $utmPayload = [
+        'utm_source'   => $utmSource,
+        'utm_medium'   => $utmMedium,
+        'utm_campaign' => $utmCampaign,
+        'utm_content'  => $utmContent,
+        'fbclid'       => $fbclid,
+        'gclid'        => $gclid,
+    ];
+    if (array_filter($utmPayload)) {
+        $_SESSION['lead_utm'] = $utmPayload;
+        @setcookie('dholera_lead_utm', json_encode($utmPayload), time() + (86400 * 30), '/');
     }
 
     // Detect Device Type

@@ -166,6 +166,12 @@ if (!empty($message)) {
 }
 $fullMessage = !empty($notes) ? implode(" | ", $notes) : '';
 
+// Resolve Ad UTM / Click IDs if stored by tracker.php
+$utmData = $_SESSION['lead_utm'] ?? [];
+if (empty($utmData) && !empty($_COOKIE['dholera_lead_utm'])) {
+    $utmData = @json_decode($_COOKIE['dholera_lead_utm'], true) ?: [];
+}
+
 $newLead = [
     'id'             => 'LD-' . time() . '-' . rand(100, 999),
     'name'           => $name,
@@ -177,14 +183,30 @@ $newLead = [
     'budget'         => $budget,
     'enquiry_source' => $enquirySource,
     'message'        => $fullMessage,
+    'raw_message'    => $message,
     'form'           => $formType,
     'source'         => !empty($enquirySource) ? ($enquirySource . ' (' . $trafficSource . ')') : $trafficSource,
     'source_type'    => $trafficType,
+    'utm_source'     => $utmData['utm_source'] ?? '',
+    'utm_medium'     => $utmData['utm_medium'] ?? '',
+    'utm_campaign'   => $utmData['utm_campaign'] ?? ($_SESSION['lead_campaign'] ?? ''),
+    'utm_content'    => $utmData['utm_content'] ?? '',
+    'fbclid'         => $utmData['fbclid'] ?? '',
+    'gclid'          => $utmData['gclid'] ?? '',
+    'page_url'       => $_SERVER['HTTP_REFERER'] ?? ('https://' . ($LIVE_DOMAIN ?? 'dholera.top') . '/'),
     'device'         => $device,
     'ip'             => $ip,
     'time'           => $timestamp,
-    'status'         => 'New'
+    'status'         => 'New',
+    'crm_synced'     => false,
+    'crm_lead_id'    => null
 ];
+
+// Forward Real-Time Lead to MineCRM (https://minecrm.in)
+require_once __DIR__ . '/includes/minecrm_helper.php';
+$crmResult = sendLeadToMineCRM($newLead, false);
+$newLead['crm_synced']  = !empty($crmResult['ok']);
+$newLead['crm_lead_id'] = $crmResult['lead_id'] ?? null;
 
 array_unshift($leads, $newLead);
 @file_put_contents($leadsJsonFile, json_encode($leads, JSON_PRETTY_PRINT));
@@ -273,6 +295,8 @@ echo json_encode([
     'success' => true,
     'message' => 'Lead captured successfully! Brochure download starting...',
     'lead_id' => $newLead['id'],
+    'crm_synced' => $newLead['crm_synced'],
+    'crm_lead_id' => $newLead['crm_lead_id'],
     'name' => $name,
     'phone' => $phoneClean,
     'source' => $trafficSource,
