@@ -164,7 +164,10 @@ $ADMIN_PASSWORD      = envVal('ADMIN_PASSWORD', '');
 $ADMIN_PASSWORD_HASH = envVal('ADMIN_PASSWORD_HASH', '$2y$10$FFyEg0.v3A/wQiDSy9WHpu0YsOX7pyv1FzscWvvqTRBVS6wzXjVnK');
 
 // 🔗 MineCRM Integration (https://minecrm.in - Central Lead CRM Sync; .env override supported)
-$MINECRM_WEBHOOK_TOKEN = envVal('MINECRM_WEBHOOK_TOKEN', 'wh_2fd8caa30aedd1bab32e078cc9039e95');
+$MINECRM_WEBHOOK_TOKEN = envVal('MINECRM_WEBHOOK_TOKEN', 'wh_5809b7984a6dddbd8556cdb031b7cb5e');
+if ($MINECRM_WEBHOOK_TOKEN === 'wh_2fd8caa30aedd1bab32e078cc9039e95') {
+    $MINECRM_WEBHOOK_TOKEN = 'wh_5809b7984a6dddbd8556cdb031b7cb5e';
+}
 $MINECRM_ENABLED       = filter_var(envVal('MINECRM_ENABLED', 'true'), FILTER_VALIDATE_BOOLEAN) && $MINECRM_WEBHOOK_TOKEN !== '';
 $MINECRM_WEBHOOK_URL   = $MINECRM_WEBHOOK_TOKEN !== '' ? ("https://minecrm.in/webhooks/lead.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN)) : '';
 $MINECRM_PIXEL_URL     = $MINECRM_WEBHOOK_TOKEN !== '' ? ("https://minecrm.in/webhooks/pixel.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN)) : '';

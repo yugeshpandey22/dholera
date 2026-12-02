@@ -96,6 +96,10 @@ $SHOW_TOPBAR      = $SHOW_TOPBAR ?? true;
   </script>
 
   <?php if (!empty($EXTRA_HEAD)) { echo $EXTRA_HEAD; } ?>
+  <?php if (!empty($MINECRM_ENABLED) && !empty($MINECRM_PIXEL_URL)): ?>
+  <!-- MineCRM Universal Ad & Website Tracking Pixel -->
+  <script src="<?php echo htmlspecialchars($MINECRM_PIXEL_URL); ?>"></script>
+  <?php endif; ?>
 </head>
 
 <body oncontextmenu="return false;">
