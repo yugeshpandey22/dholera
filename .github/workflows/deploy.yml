@@ -32,6 +32,7 @@ jobs:
             **/.env
             **/.env.*
             **/data/**
+            **/uploads/**
             **/leads.csv
 
       - name: 🔐 Upload .env from GitHub Secrets (if configured)

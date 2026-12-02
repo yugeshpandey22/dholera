@@ -31,6 +31,9 @@ RewriteRule ^(dholera-expressway|expressway)/?$ pages/dholera-expressway.php [L,
 RewriteRule ^(dholera-freight-corridor|freight-corridor|dfc)/?$ pages/dholera-freight-corridor.php [L,QSA]
 RewriteRule ^(dholera-seaport|seaport|port)/?$ pages/dholera-seaport.php [L,QSA]
 
+# Clean URL Route for Admin-Managed Project Gallery & Update Read More Pages
+RewriteRule ^update/([a-zA-Z0-9_-]+)/?$ gallery-detail.php?slug=$1 [L,QSA]
+
 # Auto-route pages/ folder requests without .php extension
 RewriteRule ^pages/([^/]+)/?$ pages/$1.php [L,QSA]
 

@@ -22,6 +22,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/minecrm_helper.php';
+require_once __DIR__ . '/includes/gallery_helper.php';
 
 $adminUser     = trim((string)($ADMIN_USERNAME ?? ''));
 $adminPass     = trim((string)($ADMIN_PASSWORD ?? ''));
@@ -208,6 +209,146 @@ if (!empty($_SESSION['dholera_admin'])) {
 }
 
 $isLoggedIn = !empty($_SESSION['dholera_admin']);
+
+// 6. Project Gallery & Updates CRUD Handlers (Authenticated Admin Only)
+$galleryPosts = [];
+$editingGalleryPost = null;
+
+if ($isLoggedIn) {
+    // Delete gallery card
+    if (isset($_GET['action']) && $_GET['action'] === 'delete_gallery' && !empty($_GET['id'])) {
+        $targetId = trim((string)$_GET['id']);
+        $posts = getGalleryPosts();
+        $deletedImage = '';
+        $updated = [];
+        foreach ($posts as $p) {
+            if (($p['id'] ?? '') === $targetId) {
+                $deletedImage = (string)($p['image'] ?? '');
+                continue;
+            }
+            $updated[] = $p;
+        }
+        saveGalleryPosts($updated);
+
+        // Clean up uploaded file if unused
+        if ($deletedImage !== '' && str_starts_with($deletedImage, 'uploads/gallery/')) {
+            $stillUsed = false;
+            foreach ($updated as $up) {
+                if (($up['image'] ?? '') === $deletedImage) {
+                    $stillUsed = true;
+                    break;
+                }
+            }
+            if (!$stillUsed && is_file(__DIR__ . '/' . $deletedImage)) {
+                @unlink(__DIR__ . '/' . $deletedImage);
+            }
+        }
+        $_SESSION['gallery_flash'] = ['type' => 'success', 'msg' => 'Gallery card deleted successfully.'];
+        header('Location: admin.php#gallery-manager');
+        exit;
+    }
+
+    // Reorder gallery card (up / down)
+    if (isset($_GET['action']) && $_GET['action'] === 'move_gallery' && !empty($_GET['id']) && !empty($_GET['dir'])) {
+        $targetId = trim((string)$_GET['id']);
+        $dir = $_GET['dir'] === 'up' ? -1 : 1;
+        $posts = getGalleryPosts();
+        foreach ($posts as $idx => $p) {
+            if (($p['id'] ?? '') === $targetId) {
+                $swapIdx = $idx + $dir;
+                if ($swapIdx >= 0 && $swapIdx < count($posts)) {
+                    $tmp = $posts[$swapIdx];
+                    $posts[$swapIdx] = $posts[$idx];
+                    $posts[$idx] = $tmp;
+                    saveGalleryPosts($posts);
+                }
+                break;
+            }
+        }
+        header('Location: admin.php#gallery-manager');
+        exit;
+    }
+
+    // Add / Edit gallery card POST
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['gallery_action'] ?? '') === 'save') {
+        $editId        = trim((string)($_POST['edit_id'] ?? ''));
+        $title         = trim((string)($_POST['title'] ?? ''));
+        $category      = trim((string)($_POST['category'] ?? 'Dholera Ground Development')) ?: 'Dholera Ground Development';
+        $content       = trim((string)($_POST['content'] ?? ''));
+        $customUrl     = trim((string)($_POST['custom_url'] ?? ''));
+        $existingImage = trim((string)($_POST['existing_image'] ?? ''));
+
+        if ($title === '') {
+            $_SESSION['gallery_flash'] = ['type' => 'error', 'msg' => 'Please enter card title / heading text.'];
+            header('Location: admin.php#gallery-manager');
+            exit;
+        }
+
+        $imagePath = $existingImage;
+        if (!empty($_FILES['image_file']['name'])) {
+            $uploadRes = handleGalleryImageUpload($_FILES['image_file']);
+            if (!$uploadRes['ok']) {
+                $_SESSION['gallery_flash'] = ['type' => 'error', 'msg' => $uploadRes['error']];
+                header('Location: admin.php#gallery-manager');
+                exit;
+            }
+            $imagePath = $uploadRes['path'];
+        }
+
+        if ($imagePath === '') {
+            $_SESSION['gallery_flash'] = ['type' => 'error', 'msg' => 'Please upload an image for this gallery card.'];
+            header('Location: admin.php#gallery-manager');
+            exit;
+        }
+
+        $posts = getGalleryPosts();
+        date_default_timezone_set('Asia/Kolkata');
+
+        if ($editId !== '') {
+            foreach ($posts as &$p) {
+                if (($p['id'] ?? '') === $editId) {
+                    $p['title']      = $title;
+                    $p['slug']       = slugifyGalleryTitle($title, $posts, $editId);
+                    $p['category']   = $category;
+                    $p['image']      = $imagePath;
+                    if (!empty($_FILES['image_file']['name'])) {
+                        $p['fallback_image'] = '';
+                    }
+                    $p['content']    = $content;
+                    $p['custom_url'] = $customUrl;
+                    break;
+                }
+            }
+            unset($p);
+            saveGalleryPosts($posts);
+            $_SESSION['gallery_flash'] = ['type' => 'success', 'msg' => 'Gallery card updated successfully!'];
+        } else {
+            $newId = 'gal-' . time() . '-' . rand(100, 999);
+            $newCard = [
+                'id'             => $newId,
+                'slug'           => slugifyGalleryTitle($title, $posts),
+                'title'          => $title,
+                'image'          => $imagePath,
+                'fallback_image' => '',
+                'category'       => $category,
+                'custom_url'     => $customUrl,
+                'content'        => $content,
+                'created_at'     => date('d-M-Y'),
+            ];
+            array_unshift($posts, $newCard);
+            saveGalleryPosts($posts);
+            $_SESSION['gallery_flash'] = ['type' => 'success', 'msg' => 'New gallery card published on website!'];
+        }
+
+        header('Location: admin.php#gallery-manager');
+        exit;
+    }
+
+    $galleryPosts = getGalleryPosts();
+    if (!empty($_GET['edit_gallery'])) {
+        $editingGalleryPost = findGalleryPost((string)$_GET['edit_gallery']);
+    }
+}
 
 // Data Loading for Logged-In Admin
 $leads = [];
@@ -637,6 +778,9 @@ $totalLeads = count($leads);
       </div>
     </div>
     <div class="dash-actions">
+      <a href="#gallery-manager" class="btn-nav" style="background: rgba(234, 107, 53, 0.16); color: #fdba74; border-color: rgba(234, 107, 53, 0.45);" title="Manage Project Gallery & Read More Cards">
+        <i class="fa-solid fa-images"></i> <span>Manage Gallery</span>
+      </a>
       <a href="admin.php?action=sync_minecrm" data-admin-internal="1" class="btn-nav" style="background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.45);" title="Push all leads to MineCRM.in">
         <i class="fa-solid fa-cloud-arrow-up"></i> <span>Sync to MineCRM</span>
       </a>
@@ -875,6 +1019,142 @@ $totalLeads = count($leads);
       <?php endif; ?>
     </div>
 
+    <!-- Project Gallery & Updates Manager (Admin CMS) -->
+    <div class="panel-card" id="gallery-manager" style="margin-bottom: 24px;">
+      <div class="panel-header">
+        <h3 class="panel-title">
+          <i class="fa-solid fa-images" style="color: #fdba74;"></i>
+          Project Gallery &amp; Read More Updates Manager (<?php echo count($galleryPosts); ?>)
+        </h3>
+        <a href="./#gallery" target="_blank" class="btn-nav" style="font-size: 0.76rem; padding: 6px 12px;">
+          <i class="fa-solid fa-eye"></i> Preview Gallery
+        </a>
+      </div>
+
+      <?php if (!empty($_SESSION['gallery_flash'])):
+        $gf = $_SESSION['gallery_flash'];
+        $isErr = ($gf['type'] ?? '') === 'error';
+      ?>
+        <div style="background: <?php echo $isErr ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.14)'; ?>; border: 1px solid <?php echo $isErr ? 'rgba(239, 68, 68, 0.4)' : 'rgba(34, 197, 94, 0.4)'; ?>; color: <?php echo $isErr ? '#fca5a5' : '#4ade80'; ?>; padding: 11px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.88rem; font-weight: 600;">
+          <i class="fa-solid fa-<?php echo $isErr ? 'circle-exclamation' : 'circle-check'; ?>"></i>
+          <?php echo htmlspecialchars((string)($gf['msg'] ?? '')); ?>
+        </div>
+        <?php unset($_SESSION['gallery_flash']); ?>
+      <?php endif; ?>
+
+      <!-- Add / Edit Card Form -->
+      <form method="POST" action="admin.php#gallery-manager" enctype="multipart/form-data" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px; margin-bottom: 22px;">
+        <input type="hidden" name="gallery_action" value="save">
+        <input type="hidden" name="edit_id" value="<?php echo htmlspecialchars((string)($editingGalleryPost['id'] ?? '')); ?>">
+        <input type="hidden" name="existing_image" value="<?php echo htmlspecialchars((string)($editingGalleryPost['image'] ?? '')); ?>">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <strong style="color: #fbbf24; font-size: 0.96rem;">
+            <i class="fa-solid fa-<?php echo $editingGalleryPost ? 'pen-to-square' : 'circle-plus'; ?>"></i>
+            <?php echo $editingGalleryPost ? 'Edit Gallery Card' : 'Add New Gallery Card (Image + Text + Read More Page)'; ?>
+          </strong>
+          <?php if ($editingGalleryPost): ?>
+            <a href="admin.php#gallery-manager" data-admin-internal="1" class="btn-nav" style="font-size: 0.74rem; padding: 4px 10px;">Cancel Edit</a>
+          <?php endif; ?>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px;">
+          <div>
+            <label class="login-label" for="galTitle">Card Title / Heading Text *</label>
+            <input type="text" id="galTitle" name="title" class="login-input" required
+              placeholder="e.g. Dholera Semiconductor Jobs & Tech Hub"
+              value="<?php echo htmlspecialchars((string)($editingGalleryPost['title'] ?? '')); ?>">
+          </div>
+
+          <div>
+            <label class="login-label" for="galCategory">Category / Tag</label>
+            <input type="text" id="galCategory" name="category" class="login-input"
+              placeholder="e.g. Infrastructure Update"
+              value="<?php echo htmlspecialchars((string)($editingGalleryPost['category'] ?? 'Dholera Ground Development')); ?>">
+          </div>
+
+          <div>
+            <label class="login-label" for="galImage">Upload Image <?php echo $editingGalleryPost ? '(Optional to change)' : '*'; ?></label>
+            <input type="file" id="galImage" name="image_file" accept=".jpg,.jpeg,.png,.webp,.gif" class="login-input" style="padding: 9px 12px;" <?php echo $editingGalleryPost ? '' : 'required'; ?>>
+            <?php if (!empty($editingGalleryPost['image'])): ?>
+              <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
+                <img src="<?php echo htmlspecialchars((string)$editingGalleryPost['image']); ?>" alt="Current" style="width: 56px; height: 36px; object-fit: cover; border-radius: 5px; border: 1px solid rgba(255,255,255,0.2);">
+                <span style="font-size: 0.72rem; color: #94a3b8;">Current image preserved if left blank</span>
+              </div>
+            <?php endif; ?>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label class="login-label" for="galContent">Full Page Content (Opens when visitor clicks "Read More")</label>
+          <textarea id="galContent" name="content" rows="5" class="login-input" placeholder="Write complete details, project updates, highlights, plot benefits... (Tip: Use '## Heading' for subheadings and '- Point' for bullet points)"><?php echo htmlspecialchars((string)($editingGalleryPost['content'] ?? '')); ?></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end;">
+          <div>
+            <label class="login-label" for="galCustomUrl">Custom Read More URL (Optional - leave blank to auto-open dedicated detail page)</label>
+            <input type="text" id="galCustomUrl" name="custom_url" class="login-input"
+              placeholder="Optional: e.g. dholera-international-airport or https://..."
+              value="<?php echo htmlspecialchars((string)($editingGalleryPost['custom_url'] ?? '')); ?>">
+          </div>
+          <button type="submit" class="btn-login" style="width: auto; padding: 12px 24px; white-space: nowrap;">
+            <i class="fa-solid fa-<?php echo $editingGalleryPost ? 'floppy-disk' : 'cloud-arrow-up'; ?>"></i>
+            <?php echo $editingGalleryPost ? 'Update Card' : 'Publish Card'; ?>
+          </button>
+        </div>
+      </form>
+
+      <!-- Existing Cards Table -->
+      <div class="table-responsive">
+        <table class="leads-table">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Card Text / Title</th>
+              <th>Category</th>
+              <th>Read More Page</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($galleryPosts as $gIdx => $gp):
+              $gpId  = (string)($gp['id'] ?? '');
+              $gpUrl = getGalleryPostUrl($gp, $BASE_URI);
+            ?>
+              <tr>
+                <td>
+                  <img src="<?php echo htmlspecialchars((string)($gp['image'] ?? '')); ?>" alt="" style="width: 84px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12);">
+                </td>
+                <td class="lead-name" style="max-width: 300px;"><?php echo htmlspecialchars((string)($gp['title'] ?? '')); ?></td>
+                <td><span class="badge-src badge-direct"><?php echo htmlspecialchars((string)($gp['category'] ?? 'Update')); ?></span></td>
+                <td>
+                  <a href="<?php echo htmlspecialchars($gpUrl); ?>" target="_blank" style="color: #fbbf24; font-size: 0.78rem; font-weight: 700; text-decoration: underline;">
+                    Open Page <i class="fa-solid fa-arrow-up-right-from-square fa-2xs"></i>
+                  </a>
+                </td>
+                <td>
+                  <div class="lead-actions">
+                    <?php if ($gIdx > 0): ?>
+                      <a href="admin.php?action=move_gallery&id=<?php echo urlencode($gpId); ?>&dir=up" data-admin-internal="1" class="btn-act" style="background: rgba(148,163,184,0.2); color: #e2e8f0;" title="Move Up"><i class="fa-solid fa-arrow-up"></i></a>
+                    <?php endif; ?>
+                    <?php if ($gIdx < count($galleryPosts) - 1): ?>
+                      <a href="admin.php?action=move_gallery&id=<?php echo urlencode($gpId); ?>&dir=down" data-admin-internal="1" class="btn-act" style="background: rgba(148,163,184,0.2); color: #e2e8f0;" title="Move Down"><i class="fa-solid fa-arrow-down"></i></a>
+                    <?php endif; ?>
+                    <a href="admin.php?edit_gallery=<?php echo urlencode($gpId); ?>#gallery-manager" data-admin-internal="1" class="btn-act btn-act-call" title="Edit Card">
+                      <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                    <a href="admin.php?action=delete_gallery&id=<?php echo urlencode($gpId); ?>" data-admin-internal="1" onclick="return confirm('Delete this gallery card?');" class="btn-act" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4);" title="Delete Card">
+                      <i class="fa-solid fa-trash"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Live Visitors Activity Stream -->
     <div class="panel-card">
       <div class="panel-header">
@@ -938,6 +1218,11 @@ $totalLeads = count($leads);
           setTimeout(function () { allowInternalNav = false; }, 4000);
         }
       }, false);
+
+      document.addEventListener('submit', function () {
+        allowInternalNav = true;
+        setTimeout(function () { allowInternalNav = false; }, 8000);
+      }, true);
 
       function triggerAutoLogout() {
         if (allowInternalNav || logoutSent) return;

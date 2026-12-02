@@ -10,3 +10,5 @@ Thumbs.db
 leads.csv
 data/
 data/**
+uploads/
+uploads/**

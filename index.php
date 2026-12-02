@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/includes/gallery_helper.php';
 
 // Clean URL Route Handler (e.g. /smartcity/about, /smartcity/plots, /smartcity/why-invest)
 $routeParam = trim($_GET['route'] ?? '', '/');
@@ -1390,44 +1391,39 @@ require_once __DIR__ . '/includes/header.php';
         </p>
       </div>
 
-      <div class="gallery-grid">
-        <div class="gallery-item">
-          <picture class="gallery-picture">
-            <source srcset="assets/images/dholera-hero.webp?v=3.1" type="image/webp">
-            <img src="assets/images/dholera-hero.jpg?v=3.1" alt="Dholera Smart City ABCD Building and Futuristic CBD" loading="lazy">
-          </picture>
-          <div class="gallery-overlay">
-            <span class="gallery-caption">ABCD Building &amp; Futuristic CBD</span>
-          </div>
-        </div>
+      <?php $galleryPosts = getGalleryPosts(); ?>
+      <div class="gallery-cards-grid">
+        <?php foreach ($galleryPosts as $gPost):
+          $gUrl      = getGalleryPostUrl($gPost, $BASE_URI);
+          $gTitle    = (string)($gPost['title'] ?? 'Dholera Update');
+          $gImg      = (string)($gPost['image'] ?? 'assets/images/dholera-hero.jpg');
+          $gFallback = (string)($gPost['fallback_image'] ?? '');
+          $isExtUrl  = preg_match('#^https?://#i', $gUrl) && strpos($gUrl, $LIVE_DOMAIN) === false;
+        ?>
+          <article class="gallery-update-card">
+            <a href="<?php echo htmlspecialchars($gUrl); ?>"<?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="guc-img-link" aria-label="<?php echo htmlspecialchars($gTitle); ?>">
+              <?php if ($gFallback !== '' && str_ends_with(strtolower(explode('?', $gImg)[0]), '.webp')): ?>
+                <picture class="guc-picture">
+                  <source srcset="<?php echo htmlspecialchars($gImg); ?>" type="image/webp">
+                  <img src="<?php echo htmlspecialchars($gFallback); ?>" alt="<?php echo htmlspecialchars($gTitle); ?>" loading="lazy" class="guc-img">
+                </picture>
+              <?php else: ?>
+                <img src="<?php echo htmlspecialchars($gImg); ?>" alt="<?php echo htmlspecialchars($gTitle); ?>" loading="lazy" class="guc-img">
+              <?php endif; ?>
+            </a>
 
-        <div class="gallery-item">
-          <img src="assets/images/dholera-commercial.jpg" alt="Smart City Boulevard and Center in Dholera SIR" loading="lazy">
-          <div class="gallery-overlay">
-            <span class="gallery-caption">Smart City Center Boulevard</span>
-          </div>
-        </div>
-
-        <div class="gallery-item">
-          <img src="assets/images/dholera-residential.jpg" alt="Planned Residential Plotted Township in Dholera SIR" loading="lazy">
-          <div class="gallery-overlay">
-            <span class="gallery-caption">Residential Gated Community</span>
-          </div>
-        </div>
-
-        <div class="gallery-item">
-          <img src="assets/images/dholera-industrial.jpg" alt="Industrial Manufacturing Zone and Logistics Warehouses" loading="lazy">
-          <div class="gallery-overlay">
-            <span class="gallery-caption">High-Tech Industrial Hub</span>
-          </div>
-        </div>
-
-        <div class="gallery-item">
-          <img src="assets/images/dholera-airport.jpg" alt="Dholera Greenfield International Airport and Expressway Link" loading="lazy">
-          <div class="gallery-overlay">
-            <span class="gallery-caption">International Airport & Metro</span>
-          </div>
-        </div>
+            <div class="guc-body">
+              <h3 class="guc-title">
+                <a href="<?php echo htmlspecialchars($gUrl); ?>"<?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo htmlspecialchars($gTitle); ?></a>
+              </h3>
+              <div class="guc-footer">
+                <a href="<?php echo htmlspecialchars($gUrl); ?>"<?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="btn-read-more">
+                  Read More
+                </a>
+              </div>
+            </div>
+          </article>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
