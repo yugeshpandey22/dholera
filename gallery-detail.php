@@ -31,7 +31,7 @@ if (strlen($plainExcerpt) > 158) {
 $PAGE_TITLE       = $postTitle . ' | Dholera Smart City Plots';
 $PAGE_DESCRIPTION = $plainExcerpt ?: ($postTitle . ' - Latest ground development, infrastructure updates and verified plot opportunities in Dholera Smart City (SIR), Gujarat.');
 $PAGE_KEYWORDS    = $postTitle . ', Dholera Smart City plots, Dholera ground development, Dholera SIR updates, Plots for sale in Dholera';
-$PAGE_CANONICAL   = $CANONICAL_URL . 'update/' . rawurlencode((string)($post['slug'] ?? ''));
+$PAGE_CANONICAL   = $CANONICAL_URL . 'gallery-detail.php?slug=' . rawurlencode((string)($post['slug'] ?? ''));
 $PAGE_IMAGE       = str_starts_with($postImg, 'http') ? $postImg : ($CANONICAL_URL . ltrim($postImg, '/'));
 $ACTIVE_NAV       = 'gallery';
 

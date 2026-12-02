@@ -287,7 +287,7 @@ if ($isLoggedIn) {
         $title         = trim((string)($_POST['title'] ?? ''));
         $category      = trim((string)($_POST['category'] ?? 'Dholera Ground Development')) ?: 'Dholera Ground Development';
         $content       = trim((string)($_POST['content'] ?? ''));
-        $customUrl     = trim((string)($_POST['custom_url'] ?? ''));
+        $customUrl     = '';
         $existingImage = trim((string)($_POST['existing_image'] ?? ''));
 
         if ($title === '') {
@@ -316,10 +316,23 @@ if ($isLoggedIn) {
         $posts = getGalleryPosts();
         date_default_timezone_set('Asia/Kolkata');
 
-        // Handle optional batch mid-article images
-        $keptMidImages = isset($_POST['keep_mid_images']) && is_array($_POST['keep_mid_images']) ? array_values(array_filter(array_map('trim', $_POST['keep_mid_images']))) : [];
-        $newMidImages  = !empty($_FILES['mid_images']) ? handleGalleryMultiUpload($_FILES['mid_images']) : [];
-        $allMidImages  = array_values(array_unique(array_merge($keptMidImages, $newMidImages)));
+        // Handle 6 mid-article image slots (mid_slot_1 .. mid_slot_6) + optional kept/batch images
+        $slotImages = [];
+        for ($s = 1; $s <= 6; $s++) {
+            $slotKey = 'mid_slot_' . $s;
+            $keepSlot = trim((string)($_POST['keep_mid_slot_' . $s] ?? ''));
+            $removeSlot = !empty($_POST['remove_mid_slot_' . $s]);
+            if (!empty($_FILES[$slotKey]['name']) && ($_FILES[$slotKey]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+                $slotRes = handleGalleryImageUpload($_FILES[$slotKey]);
+                if (!empty($slotRes['ok']) && !empty($slotRes['path'])) {
+                    $slotImages[] = $slotRes['path'];
+                }
+            } elseif ($keepSlot !== '' && !$removeSlot) {
+                $slotImages[] = $keepSlot;
+            }
+        }
+        $extraBatch   = !empty($_FILES['mid_images']) ? handleGalleryMultiUpload($_FILES['mid_images']) : [];
+        $allMidImages = array_values(array_unique(array_merge($slotImages, $extraBatch)));
 
         if ($editId !== '') {
             foreach ($posts as &$p) {
@@ -1108,51 +1121,57 @@ $totalLeads = count($leads);
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
             <label class="login-label" for="galContent" style="margin-bottom: 0;">Full Page Content (Opens when visitor clicks "Read More")</label>
             <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
-              <button type="button" onclick="insertGalleryFormat('\n## Section Heading\n')" class="btn-nav" style="font-size: 0.74rem; padding: 5px 10px; cursor: pointer;">
-                <i class="fa-solid fa-heading"></i> + Heading
+              <button type="button" onclick="insertGalleryFormat('\n## Section Heading\n')" class="btn-nav" style="font-size: 0.74rem; padding: 5px 10px; background: rgba(232, 107, 53, 0.2); color: #fdba74; border-color: rgba(232, 107, 53, 0.45); cursor: pointer;">
+                <i class="fa-solid fa-heading"></i> + Highlight Heading
+              </button>
+              <button type="button" onclick="insertGalleryFormat(' **Highlight Text** ')" class="btn-nav" style="font-size: 0.74rem; padding: 5px 10px; cursor: pointer;">
+                <i class="fa-solid fa-highlighter"></i> + Highlight Word
               </button>
               <button type="button" onclick="insertGalleryFormat('\n- Key highlight point')" class="btn-nav" style="font-size: 0.74rem; padding: 5px 10px; cursor: pointer;">
                 <i class="fa-solid fa-list-ul"></i> + Bullet Point
               </button>
               <button type="button" id="btnInsertInlineImg" onclick="document.getElementById('galInlineImgPicker').click();" class="btn-nav" style="font-size: 0.74rem; padding: 5px 12px; background: rgba(251, 191, 36, 0.2); color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); cursor: pointer;">
-                <i class="fa-solid fa-image"></i> + Bich Me Image Lagayein (Insert at Cursor)
+                <i class="fa-solid fa-image"></i> + Bich Me Image (At Cursor)
               </button>
               <input type="file" id="galInlineImgPicker" accept=".jpg,.jpeg,.png,.webp,.gif" style="display: none;">
             </div>
           </div>
-          <textarea id="galContent" name="content" rows="7" class="login-input" placeholder="Write complete details, headings (## Title), bullet points (- Point), and click '+ Bich Me Image Lagayein' anywhere to insert photos inside the article..."><?php echo htmlspecialchars((string)($editingGalleryPost['content'] ?? '')); ?></textarea>
+          <textarea id="galContent" name="content" rows="7" class="login-input" placeholder="Yahan article text likhein ya paste karein... Short headings automatically highlight hongi, ya '## Heading' use karein!"><?php echo htmlspecialchars((string)($editingGalleryPost['content'] ?? '')); ?></textarea>
           <div id="inlineUploadStatus" style="font-size: 0.76rem; color: #94a3b8; margin-top: 5px;">
-            Tip: Jahan par cursor rakhenge aur "+ Bich Me Image Lagayein" dabayenge, wahin par article ke beech mein image lag jayegi!
+            Tip: Headings automatically orange highlight bar me dikhengi! Bich me images neeche diye 6 slots se ya upar "+ Bich Me Image" button se lagayein.
           </div>
         </div>
 
-        <!-- Optional Multi-Image Upload (Auto-distributed in middle of article) -->
-        <div style="margin-bottom: 14px; padding: 12px 14px; background: rgba(30, 41, 59, 0.55); border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 10px;">
-          <label class="login-label" for="galMidImages" style="color: #cbd5e1;">
-            <i class="fa-solid fa-images" style="color: #38bdf8;"></i> Extra Mid-Article Images (Optional - Ek sath multiple images select karein, article ke beech mein auto-adjust ho jayengi)
+        <!-- 6 Dedicated Mid-Article Image Slots (Auto-placed evenly in the middle of the article) -->
+        <div style="margin-bottom: 16px; padding: 14px; background: rgba(30, 41, 59, 0.55); border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 10px;">
+          <label class="login-label" style="color: #fbbf24; margin-bottom: 10px;">
+            <i class="fa-solid fa-images"></i> Article Ke Bich Me Images Lagayein (Up to 6 Images - Optional)
           </label>
-          <input type="file" id="galMidImages" name="mid_images[]" multiple accept=".jpg,.jpeg,.png,.webp,.gif" class="login-input" style="padding: 8px 12px;">
-          <?php if (!empty($editingGalleryPost['mid_images']) && is_array($editingGalleryPost['mid_images'])): ?>
-            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
-              <?php foreach ($editingGalleryPost['mid_images'] as $mImg): ?>
-                <label style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8); padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); font-size: 0.74rem; color: #cbd5e1; cursor: pointer;">
-                  <input type="checkbox" name="keep_mid_images[]" value="<?php echo htmlspecialchars((string)$mImg); ?>" checked>
-                  <img src="<?php echo htmlspecialchars((string)$mImg); ?>" alt="" style="width: 42px; height: 28px; object-fit: cover; border-radius: 4px;">
-                  <span>Keep</span>
-                </label>
-              <?php endforeach; ?>
-            </div>
-          <?php endif; ?>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
+            <?php
+              $existingMidList = is_array($editingGalleryPost['mid_images'] ?? null) ? array_values($editingGalleryPost['mid_images']) : [];
+              for ($s = 1; $s <= 6; $s++):
+                $slotExisting = (string)($existingMidList[$s - 1] ?? '');
+            ?>
+              <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 10px;">
+                <div style="font-size: 0.72rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Bich Me Image #<?php echo $s; ?></div>
+                <input type="file" name="mid_slot_<?php echo $s; ?>" accept=".jpg,.jpeg,.png,.webp,.gif" style="width: 100%; font-size: 0.72rem; color: #cbd5e1;">
+                <?php if ($slotExisting !== ''): ?>
+                  <input type="hidden" name="keep_mid_slot_<?php echo $s; ?>" value="<?php echo htmlspecialchars($slotExisting); ?>">
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px;">
+                    <img src="<?php echo htmlspecialchars($slotExisting); ?>" alt="" style="width: 44px; height: 28px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);">
+                    <label style="font-size: 0.7rem; color: #fca5a5; cursor: pointer;">
+                      <input type="checkbox" name="remove_mid_slot_<?php echo $s; ?>" value="1"> Remove
+                    </label>
+                  </div>
+                <?php endif; ?>
+              </div>
+            <?php endfor; ?>
+          </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end;">
-          <div>
-            <label class="login-label" for="galCustomUrl">Custom Read More URL (Optional - leave blank to auto-open dedicated detail page)</label>
-            <input type="text" id="galCustomUrl" name="custom_url" class="login-input"
-              placeholder="Optional: e.g. dholera-international-airport or https://..."
-              value="<?php echo htmlspecialchars((string)($editingGalleryPost['custom_url'] ?? '')); ?>">
-          </div>
-          <button type="submit" class="btn-login" style="width: auto; padding: 12px 24px; white-space: nowrap;">
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn-login" style="width: auto; padding: 12px 28px; white-space: nowrap;">
             <i class="fa-solid fa-<?php echo $editingGalleryPost ? 'floppy-disk' : 'cloud-arrow-up'; ?>"></i>
             <?php echo $editingGalleryPost ? 'Update Card' : 'Publish Card'; ?>
           </button>

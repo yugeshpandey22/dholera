@@ -4019,19 +4019,31 @@ ul {
 
 .article-body-h2 {
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
-  font-weight: 700;
+  font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+  font-weight: 800;
   color: #0f172a;
-  margin: 30px 0 12px;
+  background: linear-gradient(90deg, rgba(232, 107, 53, 0.12) 0%, rgba(251, 191, 36, 0.06) 75%, transparent 100%);
+  border-left: 4px solid #e86b35;
+  padding: 10px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 30px 0 14px;
   scroll-margin-top: 90px;
 }
 
 .article-body-h3 {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  color: #1e293b;
+  color: #c2410c;
   margin: 22px 0 10px;
+}
+
+.article-text-highlight {
+  background: rgba(251, 191, 36, 0.35);
+  color: #0f172a;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
 }
 
 .article-body-ul {

@@ -155,14 +155,16 @@ function slugifyGalleryTitle(string $title, array $existingPosts = [], string $e
 
 /**
  * Build public Read More URL for a gallery post.
+ * Always opens gallery-detail.php?slug=... unless custom_url is a valid explicit URL.
  */
 function getGalleryPostUrl(array $post, string $baseUri = '/'): string {
     $custom = trim((string)($post['custom_url'] ?? ''));
-    if ($custom !== '') {
+    if ($custom !== '' && filter_var($custom, FILTER_VALIDATE_URL)) {
         return $custom;
     }
     $slug = trim((string)($post['slug'] ?? $post['id'] ?? ''));
-    return rtrim($baseUri, '/') . '/update/' . rawurlencode($slug);
+    $prefix = rtrim($baseUri, '/');
+    return ($prefix !== '' ? $prefix : '') . '/gallery-detail.php?slug=' . rawurlencode($slug);
 }
 
 /**
@@ -239,7 +241,34 @@ function handleGalleryMultiUpload(array $files): array {
 }
 
 /**
- * Extract Table of Contents headings (## Heading) from article text.
+ * Detect whether a standalone short line is an editorial heading (## Heading or plain standalone title line).
+ */
+function isArticleHeadingLine(string $trim, string $nextTrim = '', bool $hasNextLine = false): ?string {
+    if (str_starts_with($trim, '## ')) {
+        $label = trim(substr($trim, 3));
+        return $label !== '' ? $label : null;
+    }
+    // Auto-detect plain heading line pasted from Word/Docs (short, no ending sentence punctuation, followed by body text)
+    if (
+        $hasNextLine &&
+        $nextTrim !== '' &&
+        !str_starts_with($trim, '- ') &&
+        !str_starts_with($trim, '* ') &&
+        !str_starts_with($trim, '### ') &&
+        !str_starts_with($trim, '[[img:') &&
+        strlen($trim) >= 6 &&
+        strlen($trim) <= 95 &&
+        str_word_count($trim) <= 14 &&
+        !preg_match('/[.!?]$/', $trim) &&
+        (str_starts_with($nextTrim, '- ') || str_starts_with($nextTrim, '* ') || strlen($nextTrim) >= 35 || preg_match('/[.!?]$/', $nextTrim))
+    ) {
+        return $trim;
+    }
+    return null;
+}
+
+/**
+ * Extract Table of Contents headings from article text.
  */
 function extractGalleryToc(string $content): array {
     $toc = [];
@@ -247,21 +276,38 @@ function extractGalleryToc(string $content): array {
     if (!is_array($lines)) {
         return $toc;
     }
+    $total = count($lines);
     $idx = 1;
-    foreach ($lines as $line) {
+    foreach ($lines as $i => $line) {
         $trim = trim($line);
-        if (str_starts_with($trim, '## ')) {
-            $label = trim(substr($trim, 3));
-            if ($label !== '') {
-                $toc[] = [
-                    'id'    => 'sec-' . $idx,
-                    'label' => $label,
-                ];
-                $idx++;
+        if ($trim === '') continue;
+        // Peek next non-empty line
+        $nextTrim = '';
+        for ($j = $i + 1; $j < $total; $j++) {
+            $t = trim($lines[$j]);
+            if ($t !== '') {
+                $nextTrim = $t;
+                break;
             }
+        }
+        $headingLabel = isArticleHeadingLine($trim, $nextTrim, $nextTrim !== '');
+        if ($headingLabel !== null) {
+            $toc[] = [
+                'id'    => 'sec-' . $idx,
+                'label' => $headingLabel,
+            ];
+            $idx++;
         }
     }
     return $toc;
+}
+
+/**
+ * Format inline **bold** highlight syntax safely after htmlspecialchars.
+ */
+function formatInlineArticleText(string $rawText): string {
+    $escaped = htmlspecialchars($rawText, ENT_QUOTES, 'UTF-8');
+    return preg_replace('/\*\*([^*]+)\*\*/', '<mark class="article-text-highlight">$1</mark>', $escaped) ?? $escaped;
 }
 
 /**
@@ -306,7 +352,7 @@ function renderGalleryArticleHtml(string $content, array $midImages = []): strin
 
     $flushPara = function () use (&$paraLines, &$blocks) {
         if (!empty($paraLines)) {
-            $text = htmlspecialchars(implode(' ', $paraLines), ENT_QUOTES, 'UTF-8');
+            $text = formatInlineArticleText(implode(' ', $paraLines));
             $blocks[] = '<p class="article-body-p">' . $text . '</p>';
             $paraLines = [];
         }
@@ -319,7 +365,8 @@ function renderGalleryArticleHtml(string $content, array $midImages = []): strin
         }
     };
 
-    foreach ($lines as $line) {
+    $totalLines = count($lines);
+    foreach ($lines as $i => $line) {
         $trim = trim($line);
         if ($trim === '') {
             $flushPara();
@@ -338,10 +385,20 @@ function renderGalleryArticleHtml(string $content, array $midImages = []): strin
             continue;
         }
 
-        if (str_starts_with($trim, '## ')) {
+        // Peek next non-empty line for auto-heading detection
+        $nextTrim = '';
+        for ($j = $i + 1; $j < $totalLines; $j++) {
+            $t = trim($lines[$j]);
+            if ($t !== '') {
+                $nextTrim = $t;
+                break;
+            }
+        }
+        $headingLabel = isArticleHeadingLine($trim, $nextTrim, $nextTrim !== '');
+        if ($headingLabel !== null) {
             $flushPara();
             $closeList();
-            $heading = htmlspecialchars(trim(substr($trim, 3)), ENT_QUOTES, 'UTF-8');
+            $heading = htmlspecialchars($headingLabel, ENT_QUOTES, 'UTF-8');
             $blocks[] = '<h2 class="article-body-h2" id="sec-' . $secIdx . '">' . $heading . '</h2>';
             $secIdx++;
             continue;
@@ -361,7 +418,7 @@ function renderGalleryArticleHtml(string $content, array $midImages = []): strin
                 $blocks[] = '<ul class="article-body-ul">';
                 $inList = true;
             }
-            $item = htmlspecialchars(trim(substr($trim, 2)), ENT_QUOTES, 'UTF-8');
+            $item = formatInlineArticleText(trim(substr($trim, 2)));
             $blocks[] = '<li><i class="fa-solid fa-circle-check"></i> <span>' . $item . '</span></li>';
             continue;
         }
