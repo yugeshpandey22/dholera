@@ -54,6 +54,7 @@ if (!function_exists('envVal')) {
     }
 }
 
+loadEnvFile(dirname(__DIR__) . '/.env');
 loadEnvFile(__DIR__ . '/.env');
 
 // 📞 Primary Contact Number (Change here anytime!)
