@@ -6,8 +6,55 @@
  * ============================================================================
  * You can easily update the Phone Number, WhatsApp Number, and other details 
  * here anytime. Changes here will instantly reflect throughout the whole website.
+ * Sensitive credentials (Admin, DB, API Tokens) are loaded securely from .env.
  * ============================================================================
  */
+
+// 🌱 Lightweight .env Loader (keeps passwords & tokens out of GitHub)
+if (!function_exists('loadEnvFile')) {
+    function loadEnvFile(string $path): void {
+        if (!is_file($path)) {
+            return;
+        }
+        $lines = @file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (!is_array($lines)) {
+            return;
+        }
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+                continue;
+            }
+            [$key, $val] = explode('=', $line, 2);
+            $key = trim($key);
+            $val = trim($val);
+            if ($key === '') {
+                continue;
+            }
+            // Strip matching surrounding quotes
+            if (strlen($val) >= 2 && (($val[0] === '"' && substr($val, -1) === '"') || ($val[0] === "'" && substr($val, -1) === "'"))) {
+                $val = substr($val, 1, -1);
+            }
+            if (!array_key_exists($key, $_ENV) && getenv($key) === false) {
+                $_ENV[$key] = $val;
+                $_SERVER[$key] = $val;
+                @putenv("{$key}={$val}");
+            }
+        }
+    }
+}
+
+if (!function_exists('envVal')) {
+    function envVal(string $key, string $default = ''): string {
+        if (isset($_ENV[$key])) {
+            return (string)$_ENV[$key];
+        }
+        $val = getenv($key);
+        return ($val !== false) ? (string)$val : $default;
+    }
+}
+
+loadEnvFile(__DIR__ . '/.env');
 
 // 📞 Primary Contact Number (Change here anytime!)
 $PHONE_RAW        = "8950591781";
@@ -34,12 +81,12 @@ $CANONICAL_URL    = $SCHEME . '://' . ($IS_LOCAL ? $HTTP_HOST : $LIVE_DOMAIN) . 
 // 🔍 Search Engine Verification (Google Search Console)
 $GOOGLE_SITE_VERIFICATION = "s1C0gj0Ze5CXXgNYeXTxgFlQkbIRil6xjpHYkqpwasY";
 
-// 🗄️ MySQL Database Configuration (Optional - Enter MilesWeb DB credentials)
-$DB_HOST = "localhost";
-$DB_NAME = ""; // MilesWeb Database Name (e.g. dmhealth_dholera)
-$DB_USER = ""; // MilesWeb Database Username
-$DB_PASS = ""; // MilesWeb Database Password
-$DB_PORT = "3306";
+// 🗄️ MySQL Database Configuration (Configured via .env)
+$DB_HOST = envVal('DB_HOST', 'localhost');
+$DB_NAME = envVal('DB_NAME', '');
+$DB_USER = envVal('DB_USER', '');
+$DB_PASS = envVal('DB_PASS', '');
+$DB_PORT = envVal('DB_PORT', '3306');
 
 // 📍 Location / Office Info
 $OFFICE_LOCATION  = "Dholera Special Investment Region (SIR), TP-1 & TP-2 Activation Zone, Gujarat 382455, India";
@@ -110,12 +157,12 @@ $RESIDENTIAL_START_PRICE = "₹ 12,450 / sq. yd*";
 $INDUSTRIAL_START_PRICE  = "₹ 9,750 / sq. yd*";
 $INDUSTRIAL_BASE_RATE    = 9750;
 
-// 🔐 Admin Dashboard Security Credentials (Change anytime here)
-$ADMIN_USERNAME = "admin";
-$ADMIN_PASSWORD = "dholera@2026";
+// 🔐 Admin Dashboard Security Credentials (Loaded from .env)
+$ADMIN_USERNAME = envVal('ADMIN_USERNAME', '');
+$ADMIN_PASSWORD = envVal('ADMIN_PASSWORD', '');
 
-// 🔗 MineCRM Integration (https://minecrm.in - Central Lead CRM Sync)
-$MINECRM_ENABLED       = true;
-$MINECRM_WEBHOOK_TOKEN = "wh_2fd8caa30aedd1bab32e078cc9039e95";
-$MINECRM_WEBHOOK_URL   = "https://minecrm.in/webhooks/lead.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN);
-$MINECRM_PIXEL_URL     = "https://minecrm.in/webhooks/pixel.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN);
+// 🔗 MineCRM Integration (https://minecrm.in - Central Lead CRM Sync via .env)
+$MINECRM_WEBHOOK_TOKEN = envVal('MINECRM_WEBHOOK_TOKEN', '');
+$MINECRM_ENABLED       = filter_var(envVal('MINECRM_ENABLED', 'true'), FILTER_VALIDATE_BOOLEAN) && $MINECRM_WEBHOOK_TOKEN !== '';
+$MINECRM_WEBHOOK_URL   = $MINECRM_WEBHOOK_TOKEN !== '' ? ("https://minecrm.in/webhooks/lead.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN)) : '';
+$MINECRM_PIXEL_URL     = $MINECRM_WEBHOOK_TOKEN !== '' ? ("https://minecrm.in/webhooks/pixel.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN)) : '';

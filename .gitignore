@@ -4,6 +4,9 @@ Thumbs.db
 .idea/
 *.log
 *.zip
+.env
+.env.*
+!.env.example
 leads.csv
 data/
 data/**

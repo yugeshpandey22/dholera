@@ -13,8 +13,9 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/minecrm_helper.php';
 
-$adminUser = $ADMIN_USERNAME ?? 'admin';
-$adminPass = $ADMIN_PASSWORD ?? 'dholera@2026';
+$adminUser = trim((string)($ADMIN_USERNAME ?? ''));
+$adminPass = trim((string)($ADMIN_PASSWORD ?? ''));
+$adminConfigured = ($adminUser !== '' && $adminPass !== '');
 
 // 1. Handle Logout
 if (isset($_GET['action']) && $_GET['action'] === 'logout') {
@@ -157,7 +158,9 @@ $loginError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
     $u = trim($_POST['username'] ?? '');
     $p = trim($_POST['password'] ?? '');
-    if ($u === $adminUser && $p === $adminPass) {
+    if (!$adminConfigured) {
+        $loginError = 'Admin credentials are not configured. Please add ADMIN_USERNAME and ADMIN_PASSWORD to your .env file.';
+    } elseif (hash_equals($adminUser, $u) && hash_equals($adminPass, $p)) {
         $_SESSION['dholera_admin'] = true;
         header('Location: admin.php');
         exit;

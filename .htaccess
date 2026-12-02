@@ -1,5 +1,5 @@
-# Protect sensitive data and schema files from public HTTP access
-<FilesMatch "\.(sql|json|csv|log)$">
+# Protect sensitive data, environment, and schema files from public HTTP access
+<FilesMatch "(^\.env|\.env\.|\.(sql|json|csv|log|sqlite)$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
