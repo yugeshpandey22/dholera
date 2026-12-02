@@ -316,23 +316,36 @@ if ($isLoggedIn) {
         $posts = getGalleryPosts();
         date_default_timezone_set('Asia/Kolkata');
 
-        // Handle 6 mid-article image slots (mid_slot_1 .. mid_slot_6) + optional kept/batch images
-        $slotImages = [];
+        // Handle 6 structured Article Sections (Heading + Related Image + Text)
+        $sectionsData = [];
         for ($s = 1; $s <= 6; $s++) {
-            $slotKey = 'mid_slot_' . $s;
-            $keepSlot = trim((string)($_POST['keep_mid_slot_' . $s] ?? ''));
-            $removeSlot = !empty($_POST['remove_mid_slot_' . $s]);
-            if (!empty($_FILES[$slotKey]['name']) && ($_FILES[$slotKey]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
-                $slotRes = handleGalleryImageUpload($_FILES[$slotKey]);
-                if (!empty($slotRes['ok']) && !empty($slotRes['path'])) {
-                    $slotImages[] = $slotRes['path'];
+            $secHeading = trim((string)($_POST['section_heading_' . $s] ?? ''));
+            $secContent = trim((string)($_POST['section_content_' . $s] ?? ''));
+            $keepSecImg = trim((string)($_POST['keep_section_image_' . $s] ?? ''));
+            $remSecImg  = !empty($_POST['remove_section_image_' . $s]);
+            $secImage   = '';
+
+            $fileKey = 'section_image_' . $s;
+            if (!empty($_FILES[$fileKey]['name']) && ($_FILES[$fileKey]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+                $secRes = handleGalleryImageUpload($_FILES[$fileKey]);
+                if (!empty($secRes['ok']) && !empty($secRes['path'])) {
+                    $secImage = $secRes['path'];
                 }
-            } elseif ($keepSlot !== '' && !$removeSlot) {
-                $slotImages[] = $keepSlot;
+            } elseif ($keepSecImg !== '' && !$remSecImg) {
+                $secImage = $keepSecImg;
+            }
+
+            if ($secHeading !== '' || $secImage !== '' || $secContent !== '') {
+                $sectionsData[] = [
+                    'heading' => $secHeading,
+                    'image'   => $secImage,
+                    'content' => $secContent,
+                ];
             }
         }
-        $extraBatch   = !empty($_FILES['mid_images']) ? handleGalleryMultiUpload($_FILES['mid_images']) : [];
-        $allMidImages = array_values(array_unique(array_merge($slotImages, $extraBatch)));
+
+        // Preserve any legacy mid_images if present
+        $keptMidImages = isset($_POST['keep_mid_images']) && is_array($_POST['keep_mid_images']) ? array_values(array_filter(array_map('trim', $_POST['keep_mid_images']))) : [];
 
         if ($editId !== '') {
             foreach ($posts as &$p) {
@@ -345,7 +358,8 @@ if ($isLoggedIn) {
                         $p['fallback_image'] = '';
                     }
                     $p['content']    = $content;
-                    $p['mid_images'] = $allMidImages;
+                    $p['sections']   = $sectionsData;
+                    $p['mid_images'] = $keptMidImages;
                     $p['custom_url'] = $customUrl;
                     break;
                 }
@@ -364,7 +378,8 @@ if ($isLoggedIn) {
                 'category'       => $category,
                 'custom_url'     => $customUrl,
                 'content'        => $content,
-                'mid_images'     => $allMidImages,
+                'sections'       => $sectionsData,
+                'mid_images'     => $keptMidImages,
                 'created_at'     => date('d-M-Y'),
             ];
             array_unshift($posts, $newCard);
@@ -1142,32 +1157,60 @@ $totalLeads = count($leads);
           </div>
         </div>
 
-        <!-- 6 Dedicated Mid-Article Image Slots (Auto-placed evenly in the middle of the article) -->
-        <div style="margin-bottom: 16px; padding: 14px; background: rgba(30, 41, 59, 0.55); border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 10px;">
-          <label class="login-label" style="color: #fbbf24; margin-bottom: 10px;">
-            <i class="fa-solid fa-images"></i> Article Ke Bich Me Images Lagayein (Up to 6 Images - Optional)
+        <!-- 6 Structured Article Sections (Heading + Uske Neeche Related Image + Text) -->
+        <div style="margin-bottom: 16px; padding: 14px; background: rgba(30, 41, 59, 0.55); border: 1px dashed rgba(251, 191, 36, 0.4); border-radius: 10px;">
+          <label class="login-label" style="color: #fbbf24; margin-bottom: 4px;">
+            <i class="fa-solid fa-layer-group"></i> Article Sections: Heading + Related Image + Text (Up to 6 Sections - Optional)
           </label>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;">
+          <div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 12px;">
+            Har section mein aap <strong>Highlighted Heading</strong> + usse related <strong>Image</strong> + uske neeche <strong>Paragraph</strong> daal sakte hain (bilkul blog layout jaisa).
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px;">
             <?php
-              $existingMidList = is_array($editingGalleryPost['mid_images'] ?? null) ? array_values($editingGalleryPost['mid_images']) : [];
+              $existingSections = is_array($editingGalleryPost['sections'] ?? null) ? array_values($editingGalleryPost['sections']) : [];
               for ($s = 1; $s <= 6; $s++):
-                $slotExisting = (string)($existingMidList[$s - 1] ?? '');
+                $secItem = $existingSections[$s - 1] ?? [];
+                $sHead   = (string)($secItem['heading'] ?? '');
+                $sImg    = (string)($secItem['image'] ?? '');
+                $sBody   = (string)($secItem['content'] ?? '');
             ?>
-              <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 10px;">
-                <div style="font-size: 0.72rem; font-weight: 700; color: #cbd5e1; margin-bottom: 5px;">Bich Me Image #<?php echo $s; ?></div>
-                <input type="file" name="mid_slot_<?php echo $s; ?>" accept=".jpg,.jpeg,.png,.webp,.gif" style="width: 100%; font-size: 0.72rem; color: #cbd5e1;">
-                <?php if ($slotExisting !== ''): ?>
-                  <input type="hidden" name="keep_mid_slot_<?php echo $s; ?>" value="<?php echo htmlspecialchars($slotExisting); ?>">
-                  <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px;">
-                    <img src="<?php echo htmlspecialchars($slotExisting); ?>" alt="" style="width: 44px; height: 28px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);">
-                    <label style="font-size: 0.7rem; color: #fca5a5; cursor: pointer;">
-                      <input type="checkbox" name="remove_mid_slot_<?php echo $s; ?>" value="1"> Remove
-                    </label>
-                  </div>
-                <?php endif; ?>
+              <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 12px;">
+                <div style="font-size: 0.78rem; font-weight: 800; color: #fdba74; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                  <span style="background: rgba(232, 107, 53, 0.25); padding: 2px 8px; border-radius: 4px;">Section #<?php echo $s; ?></span>
+                  <span style="color: #94a3b8; font-weight: 500;">Heading + Image + Text</span>
+                </div>
+                <input type="text" name="section_heading_<?php echo $s; ?>" class="login-input" style="padding: 8px 10px; font-size: 0.84rem; margin-bottom: 8px;"
+                  placeholder="Section Heading (e.g. Dholera Semiconductor Jobs at Tata Electronics)"
+                  value="<?php echo htmlspecialchars($sHead); ?>">
+                <div style="margin-bottom: 8px;">
+                  <input type="file" name="section_image_<?php echo $s; ?>" accept=".jpg,.jpeg,.png,.webp,.gif" style="width: 100%; font-size: 0.74rem; color: #cbd5e1;">
+                  <?php if ($sImg !== ''): ?>
+                    <input type="hidden" name="keep_section_image_<?php echo $s; ?>" value="<?php echo htmlspecialchars($sImg); ?>">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px;">
+                      <img src="<?php echo htmlspecialchars($sImg); ?>" alt="" style="width: 56px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2);">
+                      <label style="font-size: 0.72rem; color: #fca5a5; cursor: pointer;">
+                        <input type="checkbox" name="remove_section_image_<?php echo $s; ?>" value="1"> Remove Image
+                      </label>
+                    </div>
+                  <?php endif; ?>
+                </div>
+                <textarea name="section_content_<?php echo $s; ?>" rows="3" class="login-input" style="padding: 8px 10px; font-size: 0.82rem;"
+                  placeholder="Is heading se related details / paragraphs yahan likhein..."><?php echo htmlspecialchars($sBody); ?></textarea>
               </div>
             <?php endfor; ?>
           </div>
+
+          <?php if (!empty($editingGalleryPost['mid_images']) && is_array($editingGalleryPost['mid_images'])): ?>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+              <?php foreach ($editingGalleryPost['mid_images'] as $mImg): ?>
+                <label style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8); padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); font-size: 0.74rem; color: #cbd5e1; cursor: pointer;">
+                  <input type="checkbox" name="keep_mid_images[]" value="<?php echo htmlspecialchars((string)$mImg); ?>" checked>
+                  <img src="<?php echo htmlspecialchars((string)$mImg); ?>" alt="" style="width: 42px; height: 28px; object-fit: cover; border-radius: 4px;">
+                  <span>Keep Legacy Image</span>
+                </label>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
         </div>
 
         <div style="display: flex; justify-content: flex-end;">

@@ -21,9 +21,14 @@ $postDate    = (string)($post['created_at'] ?? date('d-M-Y'));
 $postImg     = (string)($post['image'] ?? 'assets/images/dholera-hero.jpg');
 $postContent = (string)($post['content'] ?? '');
 $midImages   = is_array($post['mid_images'] ?? null) ? $post['mid_images'] : [];
-$tocItems    = extractGalleryToc($postContent);
+$sections    = is_array($post['sections'] ?? null) ? $post['sections'] : [];
+$tocItems    = extractGalleryToc($postContent, $sections);
 
-$plainExcerpt = trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace('/\[\[img:[^\]]+\]\]/', '', str_replace(['## ', '### ', '- '], '', $postContent)))));
+$excerptSource = $postContent;
+if ($excerptSource === '' && !empty($sections)) {
+    $excerptSource = (string)($sections[0]['heading'] ?? '') . ' ' . (string)($sections[0]['content'] ?? '');
+}
+$plainExcerpt = trim(preg_replace('/\s+/', ' ', strip_tags(preg_replace('/\[\[img:[^\]]+\]\]/', '', str_replace(['## ', '### ', '- ', '**'], '', $excerptSource)))));
 if (strlen($plainExcerpt) > 158) {
     $plainExcerpt = substr($plainExcerpt, 0, 155) . '...';
 }
@@ -79,9 +84,9 @@ require_once __DIR__ . '/includes/header.php';
             </div>
           <?php endif; ?>
 
-          <!-- Main Body Content + Mid-Article Images -->
+          <!-- Main Body Content + Sections + Mid-Article Images -->
           <div class="ed-entry-content">
-            <?php echo renderGalleryArticleHtml($postContent, $midImages); ?>
+            <?php echo renderGalleryArticleHtml($postContent, $midImages, $sections); ?>
           </div>
 
           <!-- Editorial Bottom Inquiry Strip -->

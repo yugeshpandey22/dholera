@@ -268,20 +268,19 @@ function isArticleHeadingLine(string $trim, string $nextTrim = '', bool $hasNext
 }
 
 /**
- * Extract Table of Contents headings from article text.
+ * Extract Table of Contents headings from article text and structured sections.
  */
-function extractGalleryToc(string $content): array {
+function extractGalleryToc(string $content, array $sections = []): array {
     $toc = [];
     $lines = preg_split('/\r\n|\r|\n/', trim($content));
     if (!is_array($lines)) {
-        return $toc;
+        $lines = [];
     }
     $total = count($lines);
     $idx = 1;
     foreach ($lines as $i => $line) {
         $trim = trim($line);
         if ($trim === '') continue;
-        // Peek next non-empty line
         $nextTrim = '';
         for ($j = $i + 1; $j < $total; $j++) {
             $t = trim($lines[$j]);
@@ -295,6 +294,17 @@ function extractGalleryToc(string $content): array {
             $toc[] = [
                 'id'    => 'sec-' . $idx,
                 'label' => $headingLabel,
+            ];
+            $idx++;
+        }
+    }
+
+    foreach ($sections as $sec) {
+        $h = trim((string)($sec['heading'] ?? ''));
+        if ($h !== '') {
+            $toc[] = [
+                'id'    => 'sec-' . $idx,
+                'label' => $h,
             ];
             $idx++;
         }
@@ -323,9 +333,9 @@ function isSafeGalleryImgPath(string $path): bool {
 }
 
 /**
- * Format plain text / markdown + mid-article images into clean editorial HTML.
+ * Format plain text / markdown + mid-article images + structured sections into clean editorial HTML.
  */
-function renderGalleryArticleHtml(string $content, array $midImages = []): string {
+function renderGalleryArticleHtml(string $content, array $midImages = [], array $sections = [], int $startSecIdx = 1): string {
     $lines = preg_split('/\r\n|\r|\n/', trim($content));
     if (!is_array($lines)) {
         $lines = [];
@@ -334,7 +344,7 @@ function renderGalleryArticleHtml(string $content, array $midImages = []): strin
     $blocks = [];
     $inList = false;
     $paraLines = [];
-    $secIdx = 1;
+    $secIdx = $startSecIdx;
     $placedImages = [];
 
     $renderFigure = function (string $imgPath, string $caption = '') use (&$placedImages): string {
@@ -440,25 +450,53 @@ function renderGalleryArticleHtml(string $content, array $midImages = []): strin
         }
     }
 
+    $mainHtml = '';
     if (!empty($unplaced)) {
         if (empty($blocks)) {
-            return implode("\n", $unplaced);
-        }
-        $total = count($blocks);
-        $step  = max(1, (int)floor($total / (count($unplaced) + 1)));
-        $finalBlocks = [];
-        $uIdx = 0;
-        foreach ($blocks as $bIdx => $blk) {
-            $finalBlocks[] = $blk;
-            if ($uIdx < count($unplaced) && (($bIdx + 1) % $step === 0)) {
+            $mainHtml = implode("\n", $unplaced);
+        } else {
+            $total = count($blocks);
+            $step  = max(1, (int)floor($total / (count($unplaced) + 1)));
+            $finalBlocks = [];
+            $uIdx = 0;
+            foreach ($blocks as $bIdx => $blk) {
+                $finalBlocks[] = $blk;
+                if ($uIdx < count($unplaced) && (($bIdx + 1) % $step === 0)) {
+                    $finalBlocks[] = $unplaced[$uIdx++];
+                }
+            }
+            while ($uIdx < count($unplaced)) {
                 $finalBlocks[] = $unplaced[$uIdx++];
             }
+            $mainHtml = implode("\n", $finalBlocks);
         }
-        while ($uIdx < count($unplaced)) {
-            $finalBlocks[] = $unplaced[$uIdx++];
-        }
-        return implode("\n", $finalBlocks);
+    } else {
+        $mainHtml = implode("\n", $blocks);
     }
 
-    return implode("\n", $blocks);
+    // Render structured sections (each with Highlighted Heading -> Related Image -> Section Paragraphs)
+    $secHtmlParts = [];
+    foreach ($sections as $sec) {
+        $sHeading = trim((string)($sec['heading'] ?? ''));
+        $sImage   = trim((string)($sec['image'] ?? ''));
+        $sContent = trim((string)($sec['content'] ?? ''));
+        if ($sHeading === '' && $sImage === '' && $sContent === '') {
+            continue;
+        }
+        if ($sHeading !== '') {
+            $secHtmlParts[] = '<h2 class="article-body-h2" id="sec-' . $secIdx . '">' . htmlspecialchars($sHeading, ENT_QUOTES, 'UTF-8') . '</h2>';
+            $secIdx++;
+        }
+        if ($sImage !== '' && isSafeGalleryImgPath($sImage)) {
+            $secHtmlParts[] = '<figure class="article-inline-figure"><img src="' . htmlspecialchars($sImage, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($sHeading ?: 'Dholera Smart City Update', ENT_QUOTES, 'UTF-8') . '" loading="lazy"></figure>';
+        }
+        if ($sContent !== '') {
+            $secHtmlParts[] = renderGalleryArticleHtml($sContent, [], [], $secIdx);
+        }
+    }
+
+    if (!empty($secHtmlParts)) {
+        return trim($mainHtml . "\n" . implode("\n", $secHtmlParts));
+    }
+    return $mainHtml;
 }
