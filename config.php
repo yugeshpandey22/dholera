@@ -158,12 +158,13 @@ $RESIDENTIAL_START_PRICE = "₹ 12,450 / sq. yd*";
 $INDUSTRIAL_START_PRICE  = "₹ 9,750 / sq. yd*";
 $INDUSTRIAL_BASE_RATE    = 9750;
 
-// 🔐 Admin Dashboard Security Credentials (Loaded from .env)
-$ADMIN_USERNAME = envVal('ADMIN_USERNAME', '');
-$ADMIN_PASSWORD = envVal('ADMIN_PASSWORD', '');
+// 🔐 Admin Dashboard Security Credentials (.env overrides; bcrypt hash keeps plaintext password off GitHub)
+$ADMIN_USERNAME      = envVal('ADMIN_USERNAME', 'admin');
+$ADMIN_PASSWORD      = envVal('ADMIN_PASSWORD', '');
+$ADMIN_PASSWORD_HASH = envVal('ADMIN_PASSWORD_HASH', '$2y$10$FFyEg0.v3A/wQiDSy9WHpu0YsOX7pyv1FzscWvvqTRBVS6wzXjVnK');
 
-// 🔗 MineCRM Integration (https://minecrm.in - Central Lead CRM Sync via .env)
-$MINECRM_WEBHOOK_TOKEN = envVal('MINECRM_WEBHOOK_TOKEN', '');
+// 🔗 MineCRM Integration (https://minecrm.in - Central Lead CRM Sync; .env override supported)
+$MINECRM_WEBHOOK_TOKEN = envVal('MINECRM_WEBHOOK_TOKEN', 'wh_2fd8caa30aedd1bab32e078cc9039e95');
 $MINECRM_ENABLED       = filter_var(envVal('MINECRM_ENABLED', 'true'), FILTER_VALIDATE_BOOLEAN) && $MINECRM_WEBHOOK_TOKEN !== '';
 $MINECRM_WEBHOOK_URL   = $MINECRM_WEBHOOK_TOKEN !== '' ? ("https://minecrm.in/webhooks/lead.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN)) : '';
 $MINECRM_PIXEL_URL     = $MINECRM_WEBHOOK_TOKEN !== '' ? ("https://minecrm.in/webhooks/pixel.php?token=" . urlencode($MINECRM_WEBHOOK_TOKEN)) : '';
