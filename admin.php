@@ -5,7 +5,17 @@
  * View, filter, call, WhatsApp, and export customer leads
  */
 
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: Thu, 01 Jan 1970 00:00:00 GMT');
+
 if (session_status() === PHP_SESSION_NONE) {
+    @session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     @session_start();
 }
 
@@ -18,10 +28,17 @@ $adminPass     = trim((string)($ADMIN_PASSWORD ?? ''));
 $adminPassHash = trim((string)($ADMIN_PASSWORD_HASH ?? ''));
 $adminConfigured = ($adminUser !== '' && ($adminPass !== '' || $adminPassHash !== ''));
 
-// 1. Handle Logout
+// 1. Handle Logout & Auto-Logout (on leaving page without clicking logout)
+if (isset($_GET['action']) && $_GET['action'] === 'auto_logout') {
+    unset($_SESSION['dholera_admin'], $_SESSION['dholera_admin_last_active']);
+    @session_destroy();
+    http_response_code(204);
+    exit;
+}
+
 if (isset($_GET['action']) && $_GET['action'] === 'logout') {
-    unset($_SESSION['dholera_admin']);
-    session_destroy();
+    unset($_SESSION['dholera_admin'], $_SESSION['dholera_admin_last_active']);
+    @session_destroy();
     header('Location: admin.php');
     exit;
 }
@@ -169,11 +186,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login_btn'])) {
     if (!$adminConfigured) {
         $loginError = 'Admin credentials are not configured. Please add ADMIN_USERNAME and ADMIN_PASSWORD to your .env file.';
     } elseif (hash_equals($adminUser, $u) && $passwordValid) {
+        @session_regenerate_id(true);
         $_SESSION['dholera_admin'] = true;
+        $_SESSION['dholera_admin_last_active'] = time();
         header('Location: admin.php');
         exit;
     } else {
         $loginError = 'Invalid Username or Password! Please try again.';
+    }
+}
+
+// Auto-logout if inactive for 10+ minutes
+if (!empty($_SESSION['dholera_admin'])) {
+    $lastActive = (int)($_SESSION['dholera_admin_last_active'] ?? 0);
+    if ($lastActive > 0 && (time() - $lastActive) > 600) {
+        unset($_SESSION['dholera_admin'], $_SESSION['dholera_admin_last_active']);
+        @session_destroy();
+    } else {
+        $_SESSION['dholera_admin_last_active'] = time();
     }
 }
 
@@ -579,14 +609,14 @@ $totalLeads = count($leads);
         <div class="login-error"><i class="fa-solid fa-circle-exclamation"></i> <?php echo htmlspecialchars($loginError); ?></div>
       <?php endif; ?>
 
-      <form method="POST" action="admin.php">
+      <form method="POST" action="admin.php" autocomplete="off">
         <div class="login-group">
           <label class="login-label" for="username">Admin Username</label>
-          <input type="text" id="username" name="username" class="login-input" placeholder="e.g. admin" required autofocus>
+          <input type="text" id="username" name="username" class="login-input" placeholder="e.g. admin" autocomplete="username" required autofocus>
         </div>
         <div class="login-group">
           <label class="login-label" for="password">Password</label>
-          <input type="password" id="password" name="password" class="login-input" placeholder="Enter Admin Password" required>
+          <input type="password" id="password" name="password" class="login-input" placeholder="Enter Admin Password" autocomplete="current-password" required>
         </div>
         <button type="submit" name="login_btn" class="btn-login">
           <i class="fa-solid fa-lock-open"></i> Login to Dashboard
@@ -607,16 +637,16 @@ $totalLeads = count($leads);
       </div>
     </div>
     <div class="dash-actions">
-      <a href="admin.php?action=sync_minecrm" class="btn-nav" style="background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.45);" title="Push all leads to MineCRM.in">
+      <a href="admin.php?action=sync_minecrm" data-admin-internal="1" class="btn-nav" style="background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.45);" title="Push all leads to MineCRM.in">
         <i class="fa-solid fa-cloud-arrow-up"></i> <span>Sync to MineCRM</span>
       </a>
-      <a href="admin.php?action=export_csv" class="btn-nav btn-nav-gold" title="Download all leads in CSV/Excel">
+      <a href="admin.php?action=export_csv" data-admin-internal="1" class="btn-nav btn-nav-gold" title="Download all leads in CSV/Excel">
         <i class="fa-solid fa-file-excel"></i> <span>Export Leads CSV</span>
       </a>
       <a href="./" target="_blank" class="btn-nav" title="View live landing page">
         <i class="fa-solid fa-arrow-up-right-from-square"></i> <span>View Website</span>
       </a>
-      <a href="admin.php?action=logout" class="btn-nav" title="Logout">
+      <a href="admin.php?action=logout" data-admin-internal="1" class="btn-nav" title="Logout">
         <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
       </a>
     </div>
@@ -753,10 +783,10 @@ $totalLeads = count($leads);
       <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-address-book" style="color: var(--green);"></i> Customer Leads &amp; Inquiries (<?php echo count($leads); ?>)</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a href="admin.php?action=sync_minecrm" class="btn-nav" style="font-size: 0.76rem; padding: 6px 12px; background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.4);">
+          <a href="admin.php?action=sync_minecrm" data-admin-internal="1" class="btn-nav" style="font-size: 0.76rem; padding: 6px 12px; background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.4);">
             <i class="fa-solid fa-rotate"></i> Sync All to MineCRM
           </a>
-          <a href="admin.php?action=export_csv" class="btn-nav btn-nav-gold" style="font-size: 0.76rem; padding: 6px 12px;">
+          <a href="admin.php?action=export_csv" data-admin-internal="1" class="btn-nav btn-nav-gold" style="font-size: 0.76rem; padding: 6px 12px;">
             <i class="fa-solid fa-download"></i> Download CSV
           </a>
         </div>
@@ -832,7 +862,7 @@ $totalLeads = count($leads);
                       <a href="https://api.whatsapp.com/send?phone=91<?php echo htmlspecialchars($digitsPhone); ?>&text=<?php echo urlencode('Hi ' . ($lead['name'] ?? '') . ', thank you for inquiring about Dholera Smart City plots on our website. How can I help you today?'); ?>" target="_blank" class="btn-act btn-act-wa" title="WhatsApp Customer">
                         <i class="fa-brands fa-whatsapp"></i> Chat
                       </a>
-                      <a href="admin.php?action=delete_lead&id=<?php echo urlencode($lead['id'] ?? ''); ?>" onclick="return confirm('Are you sure you want to delete this lead?');" class="btn-act" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 5px 8px;" title="Delete Lead">
+                      <a href="admin.php?action=delete_lead&id=<?php echo urlencode($lead['id'] ?? ''); ?>" data-admin-internal="1" onclick="return confirm('Are you sure you want to delete this lead?');" class="btn-act" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4); padding: 5px 8px;" title="Delete Lead">
                         <i class="fa-solid fa-trash"></i>
                       </a>
                     </div>
@@ -895,6 +925,47 @@ $totalLeads = count($leads);
       <?php endif; ?>
     </div>
   </main>
+  <script>
+    (function () {
+      var allowInternalNav = false;
+      var logoutSent = false;
+
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented) return;
+        var link = e.target && e.target.closest ? e.target.closest('a[data-admin-internal="1"]') : null;
+        if (link) {
+          allowInternalNav = true;
+          setTimeout(function () { allowInternalNav = false; }, 4000);
+        }
+      }, false);
+
+      function triggerAutoLogout() {
+        if (allowInternalNav || logoutSent) return;
+        logoutSent = true;
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon('admin.php?action=auto_logout');
+            return;
+          }
+        } catch (err) {}
+        try {
+          fetch('admin.php?action=auto_logout', {
+            method: 'POST',
+            keepalive: true,
+            credentials: 'same-origin'
+          });
+        } catch (err) {}
+      }
+
+      window.addEventListener('pagehide', triggerAutoLogout);
+      window.addEventListener('beforeunload', triggerAutoLogout);
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          window.location.reload();
+        }
+      });
+    })();
+  </script>
 <?php endif; ?>
 
 </body>
