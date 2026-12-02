@@ -215,6 +215,18 @@ $galleryPosts = [];
 $editingGalleryPost = null;
 
 if ($isLoggedIn) {
+    // Instant AJAX upload for inline mid-article image insertion
+    if (isset($_GET['action']) && $_GET['action'] === 'upload_inline_image' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        header('Content-Type: application/json; charset=utf-8');
+        if (empty($_FILES['inline_image'])) {
+            echo json_encode(['ok' => false, 'error' => 'No image file received.']);
+            exit;
+        }
+        $res = handleGalleryImageUpload($_FILES['inline_image']);
+        echo json_encode($res);
+        exit;
+    }
+
     // Delete gallery card
     if (isset($_GET['action']) && $_GET['action'] === 'delete_gallery' && !empty($_GET['id'])) {
         $targetId = trim((string)$_GET['id']);
@@ -304,6 +316,11 @@ if ($isLoggedIn) {
         $posts = getGalleryPosts();
         date_default_timezone_set('Asia/Kolkata');
 
+        // Handle optional batch mid-article images
+        $keptMidImages = isset($_POST['keep_mid_images']) && is_array($_POST['keep_mid_images']) ? array_values(array_filter(array_map('trim', $_POST['keep_mid_images']))) : [];
+        $newMidImages  = !empty($_FILES['mid_images']) ? handleGalleryMultiUpload($_FILES['mid_images']) : [];
+        $allMidImages  = array_values(array_unique(array_merge($keptMidImages, $newMidImages)));
+
         if ($editId !== '') {
             foreach ($posts as &$p) {
                 if (($p['id'] ?? '') === $editId) {
@@ -315,6 +332,7 @@ if ($isLoggedIn) {
                         $p['fallback_image'] = '';
                     }
                     $p['content']    = $content;
+                    $p['mid_images'] = $allMidImages;
                     $p['custom_url'] = $customUrl;
                     break;
                 }
@@ -333,6 +351,7 @@ if ($isLoggedIn) {
                 'category'       => $category,
                 'custom_url'     => $customUrl,
                 'content'        => $content,
+                'mid_images'     => $allMidImages,
                 'created_at'     => date('d-M-Y'),
             ];
             array_unshift($posts, $newCard);
@@ -1086,8 +1105,44 @@ $totalLeads = count($leads);
         </div>
 
         <div style="margin-bottom: 14px;">
-          <label class="login-label" for="galContent">Full Page Content (Opens when visitor clicks "Read More")</label>
-          <textarea id="galContent" name="content" rows="5" class="login-input" placeholder="Write complete details, project updates, highlights, plot benefits... (Tip: Use '## Heading' for subheadings and '- Point' for bullet points)"><?php echo htmlspecialchars((string)($editingGalleryPost['content'] ?? '')); ?></textarea>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+            <label class="login-label" for="galContent" style="margin-bottom: 0;">Full Page Content (Opens when visitor clicks "Read More")</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+              <button type="button" onclick="insertGalleryFormat('\n## Section Heading\n')" class="btn-nav" style="font-size: 0.74rem; padding: 5px 10px; cursor: pointer;">
+                <i class="fa-solid fa-heading"></i> + Heading
+              </button>
+              <button type="button" onclick="insertGalleryFormat('\n- Key highlight point')" class="btn-nav" style="font-size: 0.74rem; padding: 5px 10px; cursor: pointer;">
+                <i class="fa-solid fa-list-ul"></i> + Bullet Point
+              </button>
+              <button type="button" id="btnInsertInlineImg" onclick="document.getElementById('galInlineImgPicker').click();" class="btn-nav" style="font-size: 0.74rem; padding: 5px 12px; background: rgba(251, 191, 36, 0.2); color: #fbbf24; border-color: rgba(251, 191, 36, 0.5); cursor: pointer;">
+                <i class="fa-solid fa-image"></i> + Bich Me Image Lagayein (Insert at Cursor)
+              </button>
+              <input type="file" id="galInlineImgPicker" accept=".jpg,.jpeg,.png,.webp,.gif" style="display: none;">
+            </div>
+          </div>
+          <textarea id="galContent" name="content" rows="7" class="login-input" placeholder="Write complete details, headings (## Title), bullet points (- Point), and click '+ Bich Me Image Lagayein' anywhere to insert photos inside the article..."><?php echo htmlspecialchars((string)($editingGalleryPost['content'] ?? '')); ?></textarea>
+          <div id="inlineUploadStatus" style="font-size: 0.76rem; color: #94a3b8; margin-top: 5px;">
+            Tip: Jahan par cursor rakhenge aur "+ Bich Me Image Lagayein" dabayenge, wahin par article ke beech mein image lag jayegi!
+          </div>
+        </div>
+
+        <!-- Optional Multi-Image Upload (Auto-distributed in middle of article) -->
+        <div style="margin-bottom: 14px; padding: 12px 14px; background: rgba(30, 41, 59, 0.55); border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 10px;">
+          <label class="login-label" for="galMidImages" style="color: #cbd5e1;">
+            <i class="fa-solid fa-images" style="color: #38bdf8;"></i> Extra Mid-Article Images (Optional - Ek sath multiple images select karein, article ke beech mein auto-adjust ho jayengi)
+          </label>
+          <input type="file" id="galMidImages" name="mid_images[]" multiple accept=".jpg,.jpeg,.png,.webp,.gif" class="login-input" style="padding: 8px 12px;">
+          <?php if (!empty($editingGalleryPost['mid_images']) && is_array($editingGalleryPost['mid_images'])): ?>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+              <?php foreach ($editingGalleryPost['mid_images'] as $mImg): ?>
+                <label style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.8); padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); font-size: 0.74rem; color: #cbd5e1; cursor: pointer;">
+                  <input type="checkbox" name="keep_mid_images[]" value="<?php echo htmlspecialchars((string)$mImg); ?>" checked>
+                  <img src="<?php echo htmlspecialchars((string)$mImg); ?>" alt="" style="width: 42px; height: 28px; object-fit: cover; border-radius: 4px;">
+                  <span>Keep</span>
+                </label>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end;">
@@ -1248,6 +1303,61 @@ $totalLeads = count($leads);
         if (event.persisted) {
           window.location.reload();
         }
+      });
+    })();
+
+    // Gallery Content Editor Toolbar & Instant Mid-Article Image Uploader
+    window.insertGalleryFormat = function (snippet) {
+      var ta = document.getElementById('galContent');
+      if (!ta) return;
+      var start = ta.selectionStart || 0;
+      var end = ta.selectionEnd || 0;
+      var val = ta.value;
+      ta.value = val.substring(0, start) + snippet + val.substring(end);
+      ta.focus();
+      var pos = start + snippet.length;
+      ta.setSelectionRange(pos, pos);
+    };
+
+    (function () {
+      var picker = document.getElementById('galInlineImgPicker');
+      var statusEl = document.getElementById('inlineUploadStatus');
+      var btn = document.getElementById('btnInsertInlineImg');
+      if (!picker) return;
+
+      picker.addEventListener('change', function () {
+        if (!picker.files || !picker.files[0]) return;
+        var file = picker.files[0];
+        var caption = window.prompt('Image ke neeche koi caption likhna ho to likhein (Optional — khali chhod kar OK dabayein):', '') || '';
+
+        if (statusEl) statusEl.innerHTML = '<span style="color:#fbbf24;"><i class="fa-solid fa-spinner fa-spin"></i> Image upload ho rahi hai...</span>';
+        if (btn) btn.disabled = true;
+
+        var fd = new FormData();
+        fd.append('inline_image', file);
+
+        fetch('admin.php?action=upload_inline_image', {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin'
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (data && data.ok && data.path) {
+            var tag = '\n[[img:' + data.path + (caption.trim() ? '|' + caption.trim() : '') + ']]\n';
+            window.insertGalleryFormat(tag);
+            if (statusEl) statusEl.innerHTML = '<span style="color:#4ade80;"><i class="fa-solid fa-circle-check"></i> Image article ke beech mein insert ho gayi! Ab "Publish / Update Card" par click karein.</span>';
+          } else {
+            if (statusEl) statusEl.innerHTML = '<span style="color:#fca5a5;">Upload error: ' + ((data && data.error) || 'Failed') + '</span>';
+          }
+        })
+        .catch(function () {
+          if (statusEl) statusEl.innerHTML = '<span style="color:#fca5a5;">Network error while uploading image.</span>';
+        })
+        .finally(function () {
+          if (btn) btn.disabled = false;
+          picker.value = '';
+        });
       });
     })();
   </script>

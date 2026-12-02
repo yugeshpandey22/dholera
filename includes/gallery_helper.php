@@ -211,29 +211,110 @@ function handleGalleryImageUpload(array $file): array {
 }
 
 /**
- * Format plain text / simple markdown article content into clean safe HTML.
+ * Handle multiple mid-article image uploads from $_FILES['mid_images'].
  */
-function renderGalleryArticleHtml(string $content): string {
+function handleGalleryMultiUpload(array $files): array {
+    $uploaded = [];
+    if (empty($files['name']) || !is_array($files['name'])) {
+        return $uploaded;
+    }
+    $count = count($files['name']);
+    for ($i = 0; $i < $count; $i++) {
+        if (empty($files['name'][$i]) || ($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            continue;
+        }
+        $single = [
+            'name'     => $files['name'][$i],
+            'type'     => $files['type'][$i] ?? '',
+            'tmp_name' => $files['tmp_name'][$i] ?? '',
+            'error'    => $files['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+            'size'     => $files['size'][$i] ?? 0,
+        ];
+        $res = handleGalleryImageUpload($single);
+        if (!empty($res['ok']) && !empty($res['path'])) {
+            $uploaded[] = $res['path'];
+        }
+    }
+    return $uploaded;
+}
+
+/**
+ * Extract Table of Contents headings (## Heading) from article text.
+ */
+function extractGalleryToc(string $content): array {
+    $toc = [];
     $lines = preg_split('/\r\n|\r|\n/', trim($content));
     if (!is_array($lines)) {
-        return '';
+        return $toc;
+    }
+    $idx = 1;
+    foreach ($lines as $line) {
+        $trim = trim($line);
+        if (str_starts_with($trim, '## ')) {
+            $label = trim(substr($trim, 3));
+            if ($label !== '') {
+                $toc[] = [
+                    'id'    => 'sec-' . $idx,
+                    'label' => $label,
+                ];
+                $idx++;
+            }
+        }
+    }
+    return $toc;
+}
+
+/**
+ * Validate safe local image path for inline article images.
+ */
+function isSafeGalleryImgPath(string $path): bool {
+    $clean = trim(str_replace('\\', '/', $path));
+    if ($clean === '' || str_contains($clean, '..')) {
+        return false;
+    }
+    $basePath = explode('?', $clean)[0];
+    return str_starts_with($basePath, 'uploads/gallery/') || str_starts_with($basePath, 'assets/images/');
+}
+
+/**
+ * Format plain text / markdown + mid-article images into clean editorial HTML.
+ */
+function renderGalleryArticleHtml(string $content, array $midImages = []): string {
+    $lines = preg_split('/\r\n|\r|\n/', trim($content));
+    if (!is_array($lines)) {
+        $lines = [];
     }
 
-    $html = [];
+    $blocks = [];
     $inList = false;
     $paraLines = [];
+    $secIdx = 1;
+    $placedImages = [];
 
-    $flushPara = function () use (&$paraLines, &$html) {
+    $renderFigure = function (string $imgPath, string $caption = '') use (&$placedImages): string {
+        $imgPath = trim($imgPath);
+        if (!isSafeGalleryImgPath($imgPath)) {
+            return '';
+        }
+        $placedImages[$imgPath] = true;
+        $srcSafe = htmlspecialchars($imgPath, ENT_QUOTES, 'UTF-8');
+        $capHtml = $caption !== ''
+            ? '<figcaption class="article-figcap">' . htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') . '</figcaption>'
+            : '';
+        return '<figure class="article-inline-figure"><img src="' . $srcSafe . '" alt="' . htmlspecialchars($caption ?: 'Dholera Smart City Update', ENT_QUOTES, 'UTF-8') . '" loading="lazy">' . $capHtml . '</figure>';
+    };
+
+    $flushPara = function () use (&$paraLines, &$blocks) {
         if (!empty($paraLines)) {
             $text = htmlspecialchars(implode(' ', $paraLines), ENT_QUOTES, 'UTF-8');
-            $html[] = '<p class="article-body-p">' . $text . '</p>';
+            $blocks[] = '<p class="article-body-p">' . $text . '</p>';
             $paraLines = [];
         }
     };
 
-    $closeList = function () use (&$inList, &$html) {
+    $closeList = function () use (&$inList, &$blocks) {
         if ($inList) {
-            $html[] = '</ul>';
+            $blocks[] = '</ul>';
             $inList = false;
         }
     };
@@ -245,28 +326,82 @@ function renderGalleryArticleHtml(string $content): string {
             $closeList();
             continue;
         }
+
+        // Inline image syntax: [[img:uploads/gallery/file.jpg]] or [[img:uploads/gallery/file.jpg|Caption]]
+        if (preg_match('/^\[\[img:([^\]|]+)(?:\|([^\]]+))?\]\]$/i', $trim, $m)) {
+            $flushPara();
+            $closeList();
+            $figHtml = $renderFigure($m[1], trim((string)($m[2] ?? '')));
+            if ($figHtml !== '') {
+                $blocks[] = $figHtml;
+            }
+            continue;
+        }
+
         if (str_starts_with($trim, '## ')) {
             $flushPara();
             $closeList();
             $heading = htmlspecialchars(trim(substr($trim, 3)), ENT_QUOTES, 'UTF-8');
-            $html[] = '<h2 class="article-body-h2">' . $heading . '</h2>';
+            $blocks[] = '<h2 class="article-body-h2" id="sec-' . $secIdx . '">' . $heading . '</h2>';
+            $secIdx++;
             continue;
         }
+
+        if (str_starts_with($trim, '### ')) {
+            $flushPara();
+            $closeList();
+            $subHeading = htmlspecialchars(trim(substr($trim, 4)), ENT_QUOTES, 'UTF-8');
+            $blocks[] = '<h3 class="article-body-h3">' . $subHeading . '</h3>';
+            continue;
+        }
+
         if (str_starts_with($trim, '- ') || str_starts_with($trim, '* ')) {
             $flushPara();
             if (!$inList) {
-                $html[] = '<ul class="article-body-ul">';
+                $blocks[] = '<ul class="article-body-ul">';
                 $inList = true;
             }
             $item = htmlspecialchars(trim(substr($trim, 2)), ENT_QUOTES, 'UTF-8');
-            $html[] = '<li><i class="fa-solid fa-circle-check"></i> <span>' . $item . '</span></li>';
+            $blocks[] = '<li><i class="fa-solid fa-circle-check"></i> <span>' . $item . '</span></li>';
             continue;
         }
+
         $closeList();
         $paraLines[] = $trim;
     }
 
     $flushPara();
     $closeList();
-    return implode("\n", $html);
+
+    // Auto-distribute any remaining mid-article images not manually tagged with [[img:...]]
+    $unplaced = [];
+    foreach ($midImages as $mi) {
+        $miPath = is_array($mi) ? trim((string)($mi['path'] ?? '')) : trim((string)$mi);
+        $miCap  = is_array($mi) ? trim((string)($mi['caption'] ?? '')) : '';
+        if ($miPath !== '' && empty($placedImages[$miPath]) && isSafeGalleryImgPath($miPath)) {
+            $unplaced[] = $renderFigure($miPath, $miCap);
+        }
+    }
+
+    if (!empty($unplaced)) {
+        if (empty($blocks)) {
+            return implode("\n", $unplaced);
+        }
+        $total = count($blocks);
+        $step  = max(1, (int)floor($total / (count($unplaced) + 1)));
+        $finalBlocks = [];
+        $uIdx = 0;
+        foreach ($blocks as $bIdx => $blk) {
+            $finalBlocks[] = $blk;
+            if ($uIdx < count($unplaced) && (($bIdx + 1) % $step === 0)) {
+                $finalBlocks[] = $unplaced[$uIdx++];
+            }
+        }
+        while ($uIdx < count($unplaced)) {
+            $finalBlocks[] = $unplaced[$uIdx++];
+        }
+        return implode("\n", $finalBlocks);
+    }
+
+    return implode("\n", $blocks);
 }
