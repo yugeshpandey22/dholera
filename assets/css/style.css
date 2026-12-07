@@ -1544,50 +1544,26 @@ ul {
   box-shadow: 0 7px 16px rgba(34, 197, 94, 0.45);
 }
 
-/* Bottom Trust Icons Strip (4 items with comfortable bottom spacing) */
-.hlc-trust-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 1px solid #f1f5f9;
-  margin-top: 2px;
-}
-
-.hlc-trust-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 2px;
-}
-
-.hlc-trust-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #f1f5f9;
-  color: #0f172a;
+/* Bottom OTP Privacy Assurance Note */
+.hlc-otp-privacy-note {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 0.80rem;
-  transition: all 0.2s ease;
+  gap: 10px;
+  background: #edf9f0;
+  border: 1px solid #d1f4da;
+  border-radius: 8px;
+  padding: 9px 12px;
+  margin-top: 4px;
+  color: #1e293b;
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.38;
 }
 
-.hlc-trust-item:hover .hlc-trust-icon {
-  background: #fbbf24;
-  color: #0f172a;
-  transform: scale(1.08);
-}
-
-.hlc-trust-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #334155;
-  line-height: 1.15;
-}
-  line-height: 1.18;
+.hlc-otp-privacy-note i {
+  color: #16a34a;
+  font-size: 1rem;
+  flex-shrink: 0;
 }
 
 /* Success Alert */

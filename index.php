@@ -389,24 +389,10 @@ require_once __DIR__ . '/includes/header.php';
               <div id="heroFormSuccess" class="hero-form-success" style="display:none;"></div>
             </form>
 
-            <!-- Bottom Trust Strip (4 items) -->
-            <div class="hlc-trust-strip">
-              <div class="hlc-trust-item">
-                <div class="hlc-trust-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-                <div class="hlc-trust-label">Latest<br>Pricing</div>
-              </div>
-              <div class="hlc-trust-item">
-                <div class="hlc-trust-icon"><i class="fa-regular fa-calendar-check"></i></div>
-                <div class="hlc-trust-label">Site Visit<br>Assistance</div>
-              </div>
-              <div class="hlc-trust-item">
-                <div class="hlc-trust-icon"><i class="fa-regular fa-user"></i></div>
-                <div class="hlc-trust-label">Expert<br>Guidance</div>
-              </div>
-              <div class="hlc-trust-item">
-                <div class="hlc-trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                <div class="hlc-trust-label">End-to-End<br>Support</div>
-              </div>
+            <!-- Email OTP Privacy Assurance Note -->
+            <div class="hlc-otp-privacy-note">
+              <i class="fa-solid fa-lock"></i>
+              <span>Your details are safe with us. We will verify your email with a one-time code (OTP) and contact you shortly.</span>
             </div>
           </div>
         </div>
