@@ -401,6 +401,71 @@ require_once __DIR__ . '/includes/header.php';
   </section>
 
   <!-- ======================================================================
+         3B. VALUE ASSURANCE STRIP & WHY INVEST IN DHOLERA SMART CITY
+         ====================================================================== -->
+  <?php
+    $heroAssuranceItems = [
+      ['icon' => 'fa-solid fa-arrow-trend-up', 'accent' => 'accent-orange', 'line1' => 'High Growth', 'line2' => 'Investment Destination'],
+      ['icon' => 'fa-solid fa-road', 'accent' => 'accent-navy', 'line1' => 'World-Class', 'line2' => 'Infrastructure'],
+      ['icon' => 'fa-solid fa-city', 'accent' => 'accent-navy', 'line1' => 'Residential &', 'line2' => 'Industrial Zones'],
+      ['icon' => 'fa-solid fa-landmark', 'accent' => 'accent-navy', 'line1' => 'Government', 'line2' => 'Backed Project'],
+      ['icon' => 'fa-solid fa-handshake', 'accent' => 'accent-navy', 'line1' => 'Site Visit', 'line2' => 'Assistance'],
+      ['icon' => 'fa-solid fa-shield-halved', 'accent' => 'accent-navy', 'line1' => 'Transparent', 'line2' => '& Secure Buying'],
+    ];
+
+    $whyInvestItems = [
+      ['icon' => 'fa-solid fa-microchip', 'tone' => 'tone-orange', 'title' => 'Tata Semiconductor Plant', 'sub' => '(Nearby)'],
+      ['icon' => 'fa-solid fa-plane-up', 'tone' => 'tone-amber', 'title' => 'International Airport', 'sub' => '(Planned)'],
+      ['icon' => 'fa-solid fa-road', 'tone' => 'tone-gold', 'title' => 'Ahmedabad–Dholera Expressway', 'sub' => ''],
+      ['icon' => 'fa-solid fa-train-subway', 'tone' => 'tone-orange', 'title' => 'Dholera Metro Connectivity', 'sub' => '(Planned)'],
+      ['icon' => 'fa-solid fa-building', 'tone' => 'tone-amber', 'title' => 'Smart & Sustainable Infrastructure', 'sub' => ''],
+      ['icon' => 'fa-solid fa-leaf', 'tone' => 'tone-green', 'title' => 'High Appreciation & Long-Term Growth', 'sub' => ''],
+    ];
+  ?>
+  <section class="dholera-value-section">
+    <div class="container">
+      <!-- Top 6-Column Value Pill Strip -->
+      <div class="dv-assurance-strip">
+        <?php foreach ($heroAssuranceItems as $item): ?>
+          <div class="dv-assurance-item">
+            <span class="dv-assurance-icon <?php echo $item['accent']; ?>">
+              <i class="<?php echo $item['icon']; ?>"></i>
+            </span>
+            <div class="dv-assurance-text">
+              <strong><?php echo htmlspecialchars($item['line1']); ?></strong>
+              <span><?php echo htmlspecialchars($item['line2']); ?></span>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+
+      <!-- Section Heading with Side Accent Lines -->
+      <div class="dv-heading-wrap">
+        <span class="dv-heading-line dv-line-left"></span>
+        <h2 class="dv-heading-title">Why Invest in Dholera Smart City?</h2>
+        <span class="dv-heading-line dv-line-right"></span>
+      </div>
+
+      <!-- Bottom 6 Circular Feature Pillars -->
+      <div class="dv-why-grid">
+        <?php foreach ($whyInvestItems as $pillar): ?>
+          <div class="dv-why-item">
+            <div class="dv-why-circle <?php echo $pillar['tone']; ?>">
+              <i class="<?php echo $pillar['icon']; ?>"></i>
+            </div>
+            <div class="dv-why-label">
+              <strong><?php echo htmlspecialchars($pillar['title']); ?></strong>
+              <?php if ($pillar['sub'] !== ''): ?>
+                <span class="dv-why-sub"><?php echo htmlspecialchars($pillar['sub']); ?></span>
+              <?php endif; ?>
+            </div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
          4. QUICK CATEGORY BOXES (RESIDENTIAL & INDUSTRIAL)
          ====================================================================== -->
   <section class="quick-cards-section">
