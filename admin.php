@@ -720,11 +720,144 @@ $totalLeads = count($leads);
     }
     .btn-nav-gold:hover { transform: translateY(-1px); }
 
-    /* Dashboard Container */
+    /* Dashboard Shell & Left Sidebar Layout */
     .dash-container {
-      max-width: 1320px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 24px 20px 60px;
+      padding: 20px 20px 60px;
+    }
+
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .admin-sidebar {
+      position: sticky;
+      top: 84px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-section-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      padding: 4px 10px 6px;
+    }
+
+    .sidebar-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sidebar-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .sidebar-btn-left i {
+      width: 18px;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #94a3b8;
+      transition: color 0.18s ease;
+    }
+
+    .sidebar-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    .sidebar-btn.active {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18) 0%, rgba(245, 158, 11, 0.1) 100%);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .sidebar-btn.active .sidebar-btn-left i {
+      color: #fbbf24;
+    }
+
+    .sidebar-count {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 50px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .sidebar-btn.active .sidebar-count {
+      background: #fbbf24;
+      color: #0f172a;
+    }
+
+    .admin-main-panels {
+      min-width: 0;
+    }
+
+    .admin-tab-panel {
+      display: none;
+    }
+
+    .admin-tab-panel.active {
+      display: block;
+      animation: adminPanelFade 0.18s ease-out;
+    }
+
+    @keyframes adminPanelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 960px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .admin-sidebar {
+        position: static;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 10px;
+        gap: 8px;
+      }
+      .sidebar-section-label {
+        display: none;
+      }
+      .sidebar-btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 9px 12px;
+      }
     }
 
     /* Stat Cards Grid */
@@ -901,7 +1034,7 @@ $totalLeads = count($leads);
       </div>
     </div>
     <div class="dash-actions">
-      <a href="#gallery-manager" class="btn-nav" style="background: rgba(234, 107, 53, 0.16); color: #fdba74; border-color: rgba(234, 107, 53, 0.45);" title="Manage Project Gallery & Read More Cards">
+      <a href="#gallery-manager" onclick="if(window.openAdminTab){window.openAdminTab('gallery');return false;}" class="btn-nav" style="background: rgba(234, 107, 53, 0.16); color: #fdba74; border-color: rgba(234, 107, 53, 0.45);" title="Manage Project Gallery & Read More Cards">
         <i class="fa-solid fa-images"></i> <span>Manage Gallery</span>
       </a>
       <a href="admin.php?action=sync_minecrm" data-admin-internal="1" class="btn-nav" style="background: rgba(34, 197, 94, 0.16); color: #4ade80; border-color: rgba(34, 197, 94, 0.45);" title="Push all leads to MineCRM.in">
@@ -928,7 +1061,37 @@ $totalLeads = count($leads);
       <?php unset($_SESSION['crm_sync_flash']); ?>
     <?php endif; ?>
 
-    <!-- Stat Metrics -->
+    <div class="admin-shell">
+      <!-- Left Sidebar Navigation -->
+      <aside class="admin-sidebar" aria-label="Admin Navigation">
+        <div class="sidebar-section-label">Admin Menu</div>
+        <button type="button" class="sidebar-btn active" data-tab="overview" onclick="openAdminTab('overview')">
+          <span class="sidebar-btn-left"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="leads" onclick="openAdminTab('leads')">
+          <span class="sidebar-btn-left"><i class="fa-solid fa-address-book"></i><span>Customer Leads</span></span>
+          <span class="sidebar-count"><?php echo count($leads); ?></span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="banner" onclick="openAdminTab('banner')">
+          <span class="sidebar-btn-left"><i class="fa-solid fa-panorama"></i><span>Hero Banner</span></span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="gallery" onclick="openAdminTab('gallery')">
+          <span class="sidebar-btn-left"><i class="fa-solid fa-images"></i><span>Gallery &amp; Updates</span></span>
+          <span class="sidebar-count"><?php echo count($galleryPosts); ?></span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="smtp" onclick="openAdminTab('smtp')">
+          <span class="sidebar-btn-left"><i class="fa-solid fa-envelope-circle-check"></i><span>OTP / SMTP Email</span></span>
+        </button>
+        <button type="button" class="sidebar-btn" data-tab="visitors" onclick="openAdminTab('visitors')">
+          <span class="sidebar-btn-left"><i class="fa-solid fa-satellite-dish"></i><span>Live Visitors</span></span>
+          <span class="sidebar-count"><?php echo count($recentVisitors); ?></span>
+        </button>
+      </aside>
+
+      <!-- Right Tabbed Panels -->
+      <div class="admin-main-panels">
+        <section class="admin-tab-panel active" data-tab-panel="overview">
+          <!-- Stat Metrics -->
     <div class="stats-grid">
       <!-- Card 1: Today Visitors -->
       <div class="stat-card">
@@ -1044,9 +1207,11 @@ $totalLeads = count($leads);
         </div>
       </div>
     </div>
+        </section>
 
-    <!-- Customer Leads Table -->
-    <div class="panel-card" style="margin-bottom: 24px;">
+        <section class="admin-tab-panel" data-tab-panel="leads" id="leads">
+          <!-- Customer Leads Table -->
+          <div class="panel-card" style="margin-bottom: 0;">
       <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-address-book" style="color: var(--green);"></i> Customer Leads &amp; Inquiries (<?php echo count($leads); ?>)</h3>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1141,9 +1306,11 @@ $totalLeads = count($leads);
         </div>
       <?php endif; ?>
     </div>
+        </section>
 
-    <!-- Project Gallery & Updates Manager (Admin CMS) -->
-    <div class="panel-card" id="gallery-manager" style="margin-bottom: 24px;">
+        <section class="admin-tab-panel" data-tab-panel="gallery">
+          <!-- Project Gallery & Updates Manager (Admin CMS) -->
+          <div class="panel-card" id="gallery-manager" style="margin-bottom: 0;">
       <div class="panel-header">
         <h3 class="panel-title">
           <i class="fa-solid fa-images" style="color: #fdba74;"></i>
@@ -1347,9 +1514,11 @@ $totalLeads = count($leads);
         </table>
       </div>
     </div>
+        </section>
 
-    <!-- Live Visitors Activity Stream -->
-    <div class="panel-card">
+        <section class="admin-tab-panel" data-tab-panel="visitors" id="visitors">
+          <!-- Live Visitors Activity Stream -->
+          <div class="panel-card">
       <div class="panel-header">
         <h3 class="panel-title"><i class="fa-solid fa-satellite-dish" style="color: #38bdf8;"></i> Recent Live Visitors Log (Last <?php echo count($recentVisitors); ?> visits)</h3>
         <span class="panel-badge">Real-Time Traffic</span>
@@ -1397,9 +1566,11 @@ $totalLeads = count($leads);
         </div>
       <?php endif; ?>
     </div>
+        </section>
 
-    <!-- Email OTP & SMTP Settings Panel -->
-    <div class="panel-card" id="smtp-settings" style="margin-top: 24px;">
+        <section class="admin-tab-panel" data-tab-panel="smtp">
+          <!-- Email OTP & SMTP Settings Panel -->
+          <div class="panel-card" id="smtp-settings" style="margin-top: 0;">
       <div class="panel-header">
         <h3 class="panel-title">
           <i class="fa-solid fa-envelope-circle-check" style="color: #4ade80;"></i>
@@ -1480,9 +1651,11 @@ $totalLeads = count($leads);
         </div>
       </form>
     </div>
+        </section>
 
-    <!-- Hero Banner Manager Panel -->
-    <div class="panel-card" id="hero-banner-manager" style="margin-top: 24px;">
+        <section class="admin-tab-panel" data-tab-panel="banner">
+          <!-- Hero Banner Manager Panel -->
+          <div class="panel-card" id="hero-banner-manager" style="margin-top: 0;">
       <div class="panel-header">
         <h3 class="panel-title">
           <i class="fa-solid fa-panorama" style="color: #38bdf8;"></i>
@@ -1547,7 +1720,58 @@ $totalLeads = count($leads);
         </div>
       </form>
     </div>
+        </section>
+      </div>
+    </div>
   </main>
+  <script>
+    window.openAdminTab = function (tabName) {
+      var target = tabName || 'overview';
+      var btns = document.querySelectorAll('.sidebar-btn[data-tab]');
+      var panels = document.querySelectorAll('.admin-tab-panel[data-tab-panel]');
+      var found = false;
+      panels.forEach(function (p) {
+        var match = p.getAttribute('data-tab-panel') === target;
+        p.classList.toggle('active', match);
+        if (match) found = true;
+      });
+      if (!found) target = 'overview';
+      btns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-tab') === target);
+      });
+      try {
+        var hashMap = {
+          overview: '#overview',
+          leads: '#leads',
+          banner: '#hero-banner-manager',
+          gallery: '#gallery-manager',
+          smtp: '#smtp-settings',
+          visitors: '#visitors'
+        };
+        if (window.history && window.history.replaceState && hashMap[target]) {
+          window.history.replaceState(null, '', hashMap[target]);
+        }
+      } catch (err) {}
+    };
+
+    (function () {
+      var hash = (window.location.hash || '').toLowerCase();
+      var search = (window.location.search || '').toLowerCase();
+      var initial = 'overview';
+      if (hash === '#hero-banner-manager' || hash === '#banner') {
+        initial = 'banner';
+      } else if (hash === '#gallery-manager' || hash === '#gallery' || search.indexOf('edit_gallery=') !== -1) {
+        initial = 'gallery';
+      } else if (hash === '#smtp-settings' || hash === '#smtp') {
+        initial = 'smtp';
+      } else if (hash === '#leads') {
+        initial = 'leads';
+      } else if (hash === '#visitors') {
+        initial = 'visitors';
+      }
+      window.openAdminTab(initial);
+    })();
+  </script>
   <script>
     (function () {
       var allowInternalNav = false;
