@@ -282,19 +282,33 @@ require_once __DIR__ . '/includes/header.php';
     <h1 class="visually-hidden">Dholera Smart City Plots - Buy Residential &amp; Industrial Plots for Sale in Dholera SIR | High-ROI Dholera Land &amp; Property Investment</h1>
 
     <div class="hero-banner-wrapper">
-      <!-- Fast-Loading High-Performance Hero Banner (WebP + Mobile Srcset) -->
+      <!-- Fast-Loading High-Performance Hero Banner (Exact 1902x552 WebP) -->
       <picture>
-        <source media="(max-width: 768px)" srcset="assets/images/banner3-mobile.webp?v=3.2" type="image/webp">
-        <source srcset="assets/images/banner3.webp?v=3.2" type="image/webp">
-        <img src="assets/images/banner3.webp?v=3.2"
+        <source media="(max-width: 768px)" srcset="assets/images/banner3-mobile.webp?v=3.3" type="image/webp">
+        <source srcset="assets/images/banner3.webp?v=3.3" type="image/webp">
+        <img src="assets/images/banner3.webp?v=3.3"
           alt="Invest in Dholera Smart City – Residential &amp; Industrial Plots"
           class="hero-banner-main-img"
           loading="eager"
           fetchpriority="high"
           decoding="sync"
-          width="3804"
-          height="1112">
+          width="1902"
+          height="552">
       </picture>
+
+      <!-- Interactive CTA Pill Buttons Under Residential & Industrial Cards -->
+      <div class="hero-banner-cta-bar">
+        <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
+          <i class="fa-regular fa-file-lines"></i>
+          <span>Get Latest Price</span>
+          <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+        </a>
+        <a href="#contact" class="hb-cta-btn hb-cta-navy">
+          <i class="fa-solid fa-location-dot"></i>
+          <span>Book a Site Visit</span>
+          <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+        </a>
+      </div>
 
       <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
       <div class="hero-banner-form-overlay">
