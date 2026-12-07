@@ -1589,11 +1589,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!target || target <= 0 || el.dataset.counted === '1') return;
       el.dataset.counted = '1';
 
-      const duration = 1350;
+      const duration = 2800;
       const startTime = performance.now();
       const step = (now) => {
         const progress = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
+        const eased = 1 - Math.pow(1 - progress, 2.2);
         const current = Math.round(target * eased);
         el.textContent = current.toLocaleString('en-IN');
         if (progress < 1) {
