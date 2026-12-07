@@ -528,45 +528,17 @@ require_once __DIR__ . '/includes/header.php';
   <section class="highlights-strip">
     <div class="container">
       <div class="highlights-row">
-        <div class="highlight-box">
-          <div class="hl-icon"><i class="fa-solid fa-plane-departure"></i></div>
-          <div>
-            <div class="hl-text-title">International Airport</div>
-            <div class="hl-text-sub">Cargo & Passenger Hub</div>
+        <?php foreach ($whyInvestItems as $hlItem): ?>
+          <div class="highlight-box">
+            <div class="hl-icon <?php echo $hlItem['tone']; ?>"><i class="<?php echo $hlItem['icon']; ?>"></i></div>
+            <div>
+              <div class="hl-text-title"><?php echo htmlspecialchars($hlItem['title']); ?></div>
+              <?php if ($hlItem['sub'] !== ''): ?>
+                <div class="hl-text-sub"><?php echo htmlspecialchars($hlItem['sub']); ?></div>
+              <?php endif; ?>
+            </div>
           </div>
-        </div>
-
-        <div class="highlight-box">
-          <div class="hl-icon"><i class="fa-solid fa-road"></i></div>
-          <div>
-            <div class="hl-text-title">Expressway & Metro</div>
-            <div class="hl-text-sub">Ahmedabad in 45 Mins</div>
-          </div>
-        </div>
-
-        <div class="highlight-box">
-          <div class="hl-icon"><i class="fa-solid fa-train"></i></div>
-          <div>
-            <div class="hl-text-title">Dedicated Freight Corridor</div>
-            <div class="hl-text-sub">Fast Multi-Modal Logistics</div>
-          </div>
-        </div>
-
-        <div class="highlight-box">
-          <div class="hl-icon"><i class="fa-solid fa-ship"></i></div>
-          <div>
-            <div class="hl-text-title">Proposed Sea Port</div>
-            <div class="hl-text-sub">Global Trade Gateway</div>
-          </div>
-        </div>
-
-        <div class="highlight-box">
-          <div class="hl-icon"><i class="fa-solid fa-city"></i></div>
-          <div>
-            <div class="hl-text-title">Activation Zone TP1 & TP2</div>
-            <div class="hl-text-sub">Ready Plug-and-Play Infra</div>
-          </div>
-        </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
