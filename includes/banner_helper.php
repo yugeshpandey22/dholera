@@ -34,10 +34,11 @@ if (!function_exists('getHeroBannerConfig')) {
         $desktopRel = ltrim((string)($saved['desktop'] ?? ''), '/');
         $mobileRel  = ltrim((string)($saved['mobile'] ?? ''), '/');
         $version    = (string)($saved['version'] ?? '3.3');
+        $isCustom   = ($desktopRel !== '' && is_file($rootDir . '/' . $desktopRel));
         $showCta    = array_key_exists('show_cta', $saved) ? (bool)$saved['show_cta'] : true;
+        $showText   = array_key_exists('show_text_overlay', $saved) ? (bool)$saved['show_text_overlay'] : $isCustom;
         $altText    = trim((string)($saved['alt'] ?? 'Invest in Dholera Smart City – Residential & Industrial Plots'));
 
-        $isCustom = ($desktopRel !== '' && is_file($rootDir . '/' . $desktopRel));
         if (!$isCustom) {
             $desktopRel = $defaultDesktop;
             $mobileRel  = is_file($rootDir . '/' . $defaultMobile) ? $defaultMobile : $defaultDesktop;
@@ -77,19 +78,25 @@ if (!function_exists('getHeroBannerConfig')) {
         }
 
         return [
-            'is_custom'    => $isCustom,
-            'desktop'      => $desktopRel,
-            'mobile'       => $mobileRel,
-            'desktop_url'  => $desktopRel . '?v=' . rawurlencode($version),
-            'mobile_url'   => $mobileRel . '?v=' . rawurlencode($version),
-            'desktop_mime' => $mime,
-            'mobile_mime'  => $mobileMime,
-            'width'        => $width,
-            'height'       => $height,
-            'aspect_ratio' => $width . ' / ' . $height,
-            'show_cta'     => $showCta,
-            'alt'          => $altText !== '' ? $altText : 'Invest in Dholera Smart City Plots',
-            'updated_at'   => (string)($saved['updated_at'] ?? ''),
+            'is_custom'         => $isCustom,
+            'desktop'           => $desktopRel,
+            'mobile'            => $mobileRel,
+            'desktop_url'       => $desktopRel . '?v=' . rawurlencode($version),
+            'mobile_url'        => $mobileRel . '?v=' . rawurlencode($version),
+            'desktop_mime'      => $mime,
+            'mobile_mime'       => $mobileMime,
+            'width'             => $width,
+            'height'            => $height,
+            'aspect_ratio'      => $width . ' / ' . $height,
+            'show_cta'          => $showCta,
+            'show_text_overlay' => $showText,
+            'title_line1'       => trim((string)($saved['title_line1'] ?? '')) ?: 'Invest in Dholera Smart City –',
+            'title_line2'       => trim((string)($saved['title_line2'] ?? '')) ?: 'Residential & Industrial Plots',
+            'subtitle'          => trim((string)($saved['subtitle'] ?? '')) ?: 'Explore strategically located residential and industrial plots with project details, transparent pricing and site visit assistance.',
+            'res_price'         => trim((string)($saved['res_price'] ?? '')) ?: '₹12,450',
+            'ind_price'         => trim((string)($saved['ind_price'] ?? '')) ?: '₹8,950',
+            'alt'               => $altText !== '' ? $altText : 'Invest in Dholera Smart City Plots',
+            'updated_at'        => (string)($saved['updated_at'] ?? ''),
         ];
     }
 }
@@ -115,7 +122,7 @@ if (!function_exists('handleHeroBannerUpload')) {
      *
      * @return array{ok:bool, error?:string}
      */
-    function handleHeroBannerUpload(array $file, bool $showCta = true, string $altText = ''): array {
+    function handleHeroBannerUpload(array $file, bool $showCta = true, string $altText = '', array $overlayOpts = []): array {
         if (empty($file['tmp_name']) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             return ['ok' => false, 'error' => 'Please select a valid banner image file (JPG, PNG, or WebP).'];
         }
@@ -192,14 +199,20 @@ if (!function_exists('handleHeroBannerUpload')) {
         }
 
         $savedOk = saveHeroBannerConfig([
-            'desktop'    => $desktopRel,
-            'mobile'     => $mobileRel,
-            'width'      => $origWidth,
-            'height'     => $origHeight,
-            'version'    => $stamp,
-            'show_cta'   => $showCta,
-            'alt'        => trim($altText) !== '' ? trim($altText) : 'Invest in Dholera Smart City – Residential & Industrial Plots',
-            'updated_at' => date('d-M-Y h:i A'),
+            'desktop'           => $desktopRel,
+            'mobile'            => $mobileRel,
+            'width'             => $origWidth,
+            'height'            => $origHeight,
+            'version'           => $stamp,
+            'show_cta'          => $showCta,
+            'show_text_overlay' => array_key_exists('show_text_overlay', $overlayOpts) ? (bool)$overlayOpts['show_text_overlay'] : true,
+            'title_line1'       => trim((string)($overlayOpts['title_line1'] ?? '')) ?: 'Invest in Dholera Smart City –',
+            'title_line2'       => trim((string)($overlayOpts['title_line2'] ?? '')) ?: 'Residential & Industrial Plots',
+            'subtitle'          => trim((string)($overlayOpts['subtitle'] ?? '')) ?: 'Explore strategically located residential and industrial plots with project details, transparent pricing and site visit assistance.',
+            'res_price'         => trim((string)($overlayOpts['res_price'] ?? '')) ?: '₹12,450',
+            'ind_price'         => trim((string)($overlayOpts['ind_price'] ?? '')) ?: '₹8,950',
+            'alt'               => trim($altText) !== '' ? trim($altText) : 'Invest in Dholera Smart City – Residential & Industrial Plots',
+            'updated_at'        => date('d-M-Y h:i A'),
         ]);
 
         if (!$savedOk) {

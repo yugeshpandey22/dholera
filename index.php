@@ -299,8 +299,55 @@ require_once __DIR__ . '/includes/header.php';
           style="aspect-ratio: <?php echo htmlspecialchars($HERO_BANNER['aspect_ratio']); ?>;">
       </picture>
 
-      <?php if (!empty($HERO_BANNER['show_cta'])): ?>
-      <!-- Interactive CTA Pill Buttons Under Residential & Industrial Cards -->
+      <?php if (!empty($HERO_BANNER['show_text_overlay'])): ?>
+      <!-- Dynamic HTML Hero Text + Price Cards + CTA Pills Overlay (for custom uploaded banners) -->
+      <div class="hero-banner-left-scrim"></div>
+      <div class="hero-banner-text-overlay">
+        <div class="hb-headline">
+          <span class="hb-headline-white"><?php echo htmlspecialchars($HERO_BANNER['title_line1']); ?></span>
+          <span class="hb-headline-gold"><?php echo htmlspecialchars($HERO_BANNER['title_line2']); ?></span>
+        </div>
+        <p class="hb-subtext"><?php echo htmlspecialchars($HERO_BANNER['subtitle']); ?></p>
+
+        <div class="hb-price-cards-grid">
+          <div class="hb-price-card">
+            <div class="hb-pc-head">
+              <span class="hb-pc-icon"><i class="fa-solid fa-house-chimney"></i></span>
+              <span class="hb-pc-title">Residential Plots</span>
+            </div>
+            <div class="hb-pc-label">Starting from</div>
+            <div class="hb-pc-price"><?php echo htmlspecialchars($HERO_BANNER['res_price']); ?></div>
+            <div class="hb-pc-unit">Per Sq. Yard</div>
+          </div>
+
+          <div class="hb-price-card">
+            <div class="hb-pc-head">
+              <span class="hb-pc-icon"><i class="fa-solid fa-industry"></i></span>
+              <span class="hb-pc-title">Industrial Plots</span>
+            </div>
+            <div class="hb-pc-label">Starting from</div>
+            <div class="hb-pc-price"><?php echo htmlspecialchars($HERO_BANNER['ind_price']); ?></div>
+            <div class="hb-pc-unit">Per Sq. Yard</div>
+          </div>
+        </div>
+
+        <?php if (!empty($HERO_BANNER['show_cta'])): ?>
+        <div class="hero-banner-cta-bar hb-cta-inline">
+          <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
+            <i class="fa-regular fa-file-lines"></i>
+            <span>Get Latest Price</span>
+            <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+          </a>
+          <a href="#contact" class="hb-cta-btn hb-cta-navy">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Book a Site Visit</span>
+            <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+          </a>
+        </div>
+        <?php endif; ?>
+      </div>
+      <?php elseif (!empty($HERO_BANNER['show_cta'])): ?>
+      <!-- Interactive CTA Pill Buttons Under Residential & Industrial Cards (Default banner3.webp) -->
       <div class="hero-banner-cta-bar">
         <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
           <i class="fa-regular fa-file-lines"></i>

@@ -1134,6 +1134,174 @@ ul {
   object-fit: contain;
 }
 
+/* Hero Text + Dual Price Cards Overlay (matches reference banner typography) */
+.hero-banner-left-scrim {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 62%;
+  background: linear-gradient(90deg, rgba(6, 28, 66, 0.88) 0%, rgba(8, 38, 86, 0.64) 68%, rgba(8, 38, 86, 0) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.hero-banner-text-overlay {
+  position: absolute;
+  left: 3.1%;
+  top: 7%;
+  width: 45.5%;
+  z-index: 8;
+  line-height: 1.15;
+}
+
+.hb-headline {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(1rem, 2.38vw, 2.45rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.hb-headline-white {
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.hb-headline-gold {
+  color: #fbbf24;
+  text-shadow:
+    -1px -1px 0 rgba(10, 26, 54, 0.9),
+     1px -1px 0 rgba(10, 26, 54, 0.9),
+    -1px  1px 0 rgba(10, 26, 54, 0.9),
+     1px  1px 0 rgba(10, 26, 54, 0.9),
+     0    3px 8px rgba(0, 0, 0, 0.55);
+}
+
+.hb-subtext {
+  margin: 0.45vw 0 0.85vw;
+  font-size: clamp(0.6rem, 0.88vw, 0.92rem);
+  font-weight: 500;
+  color: #f1f5f9;
+  line-height: 1.32;
+  max-width: 96%;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.hb-price-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.3%;
+  width: 90%;
+}
+
+.hb-price-card {
+  background: #ffffff;
+  border: 2.2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 0.72vw 0.85vw 0.82vw;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(6, 24, 58, 0.35);
+}
+
+.hb-pc-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42vw;
+  margin-bottom: 0.2vw;
+}
+
+.hb-pc-icon {
+  color: #0c2444;
+  font-size: clamp(0.85rem, 1.55vw, 1.55rem);
+}
+
+.hb-pc-title {
+  color: #0c2444;
+  font-weight: 900;
+  font-size: clamp(0.68rem, 1.18vw, 1.18rem);
+}
+
+.hb-pc-label {
+  color: #0f172a;
+  font-weight: 800;
+  font-size: clamp(0.56rem, 0.86vw, 0.86rem);
+  margin-bottom: 0.15vw;
+}
+
+.hb-pc-price {
+  color: #c81e1e;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.05rem, 2.35vw, 2.35rem);
+  line-height: 1.05;
+  margin-bottom: 0.32vw;
+}
+
+.hb-pc-unit {
+  display: inline-block;
+  background: #cbd5e1;
+  color: #0c2444;
+  font-weight: 800;
+  font-size: clamp(0.52rem, 0.78vw, 0.78rem);
+  padding: 0.18vw 0.75vw;
+  border-radius: 7px;
+}
+
+.hero-banner-cta-bar.hb-cta-inline {
+  position: static;
+  width: 90%;
+  margin-top: 0.75vw;
+}
+
+@media (max-width: 767px) {
+  .hero-banner-left-scrim {
+    width: 100%;
+    background: linear-gradient(180deg, rgba(6, 28, 66, 0.72) 0%, rgba(6, 28, 66, 0.88) 100%);
+  }
+  .hero-banner-text-overlay {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    padding: 14px 14px 16px;
+    background: linear-gradient(180deg, #07224a 0%, #091832 100%);
+  }
+  .hb-headline {
+    font-size: 1.28rem;
+  }
+  .hb-subtext {
+    font-size: 0.78rem;
+    margin: 6px 0 12px;
+  }
+  .hb-price-cards-grid,
+  .hero-banner-cta-bar.hb-cta-inline {
+    width: 100%;
+    gap: 10px;
+  }
+  .hb-price-card {
+    padding: 10px 8px;
+  }
+  .hb-pc-title {
+    font-size: 0.86rem;
+  }
+  .hb-pc-label {
+    font-size: 0.72rem;
+  }
+  .hb-pc-price {
+    font-size: 1.48rem;
+  }
+  .hb-pc-unit {
+    font-size: 0.68rem;
+    padding: 2px 10px;
+  }
+  .hero-banner-cta-bar.hb-cta-inline {
+    margin-top: 10px;
+  }
+}
+
 /* Dual Interactive CTA Pill Buttons aligned flush under Residential & Industrial Cards */
 .hero-banner-cta-bar {
   position: absolute;

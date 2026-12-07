@@ -443,7 +443,15 @@ if ($isLoggedIn) {
         if ($bAction === 'upload') {
             $showCta = !empty($_POST['show_cta']);
             $altText = trim((string)($_POST['banner_alt'] ?? ''));
-            $upRes = handleHeroBannerUpload($_FILES['hero_banner_file'] ?? [], $showCta, $altText);
+            $overlayOpts = [
+                'show_text_overlay' => !empty($_POST['show_text_overlay']),
+                'title_line1'       => $_POST['title_line1'] ?? '',
+                'title_line2'       => $_POST['title_line2'] ?? '',
+                'subtitle'          => $_POST['subtitle'] ?? '',
+                'res_price'         => $_POST['res_price'] ?? '',
+                'ind_price'         => $_POST['ind_price'] ?? '',
+            ];
+            $upRes = handleHeroBannerUpload($_FILES['hero_banner_file'] ?? [], $showCta, $altText, $overlayOpts);
             $_SESSION['banner_flash'] = !empty($upRes['ok'])
                 ? ['type' => 'success', 'msg' => 'New hero banner uploaded & live! Size auto-detected automatically.']
                 : ['type' => 'error', 'msg' => (string)($upRes['error'] ?? 'Banner upload failed.')];
@@ -451,16 +459,22 @@ if ($isLoggedIn) {
             $cur = getHeroBannerConfig();
             $cfgPath = getHeroBannerConfigPath();
             $saved = is_file($cfgPath) ? (@json_decode((string)@file_get_contents($cfgPath), true) ?: []) : [];
-            $saved['desktop']    = $cur['desktop'];
-            $saved['mobile']     = $cur['mobile'];
-            $saved['width']      = $cur['width'];
-            $saved['height']     = $cur['height'];
-            $saved['version']    = date('YmdHis');
-            $saved['show_cta']   = !empty($_POST['show_cta']);
-            $saved['alt']        = trim((string)($_POST['banner_alt'] ?? $cur['alt'])) ?: $cur['alt'];
-            $saved['updated_at'] = date('d-M-Y h:i A');
+            $saved['desktop']           = $cur['desktop'];
+            $saved['mobile']            = $cur['mobile'];
+            $saved['width']             = $cur['width'];
+            $saved['height']            = $cur['height'];
+            $saved['version']           = date('YmdHis');
+            $saved['show_cta']          = !empty($_POST['show_cta']);
+            $saved['show_text_overlay'] = !empty($_POST['show_text_overlay']);
+            $saved['title_line1']       = trim((string)($_POST['title_line1'] ?? '')) ?: 'Invest in Dholera Smart City –';
+            $saved['title_line2']       = trim((string)($_POST['title_line2'] ?? '')) ?: 'Residential & Industrial Plots';
+            $saved['subtitle']          = trim((string)($_POST['subtitle'] ?? '')) ?: 'Explore strategically located residential and industrial plots with project details, transparent pricing and site visit assistance.';
+            $saved['res_price']         = trim((string)($_POST['res_price'] ?? '')) ?: '₹12,450';
+            $saved['ind_price']         = trim((string)($_POST['ind_price'] ?? '')) ?: '₹8,950';
+            $saved['alt']               = trim((string)($_POST['banner_alt'] ?? $cur['alt'])) ?: $cur['alt'];
+            $saved['updated_at']        = date('d-M-Y h:i A');
             saveHeroBannerConfig($saved);
-            $_SESSION['banner_flash'] = ['type' => 'success', 'msg' => 'Banner display options updated!'];
+            $_SESSION['banner_flash'] = ['type' => 'success', 'msg' => 'Banner display & text overlay options updated!'];
         } elseif ($bAction === 'reset') {
             resetHeroBannerToDefault();
             $_SESSION['banner_flash'] = ['type' => 'success', 'msg' => 'Hero banner reset to default banner3.webp (1902×552).'];
@@ -1778,12 +1792,38 @@ $totalLeads = count($leads);
             <label class="login-label" for="heroBannerAlt">Banner Alt / Title Text (SEO)</label>
             <input type="text" id="heroBannerAlt" name="banner_alt" class="login-input" value="<?php echo htmlspecialchars((string)($heroBannerCfg['alt'] ?? 'Invest in Dholera Smart City – Residential & Industrial Plots')); ?>">
           </div>
+          <div>
+            <label class="login-label" for="bannerTitle1">Banner Heading Line 1 (White)</label>
+            <input type="text" id="bannerTitle1" name="title_line1" class="login-input" value="<?php echo htmlspecialchars((string)($heroBannerCfg['title_line1'] ?? 'Invest in Dholera Smart City –')); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="bannerTitle2">Banner Heading Line 2 (Gold)</label>
+            <input type="text" id="bannerTitle2" name="title_line2" class="login-input" value="<?php echo htmlspecialchars((string)($heroBannerCfg['title_line2'] ?? 'Residential & Industrial Plots')); ?>">
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label class="login-label" for="bannerSubtitle">Banner Subtitle Description</label>
+            <input type="text" id="bannerSubtitle" name="subtitle" class="login-input" value="<?php echo htmlspecialchars((string)($heroBannerCfg['subtitle'] ?? 'Explore strategically located residential and industrial plots with project details, transparent pricing and site visit assistance.')); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="bannerResPrice">Residential Plots Price</label>
+            <input type="text" id="bannerResPrice" name="res_price" class="login-input" value="<?php echo htmlspecialchars((string)($heroBannerCfg['res_price'] ?? '₹12,450')); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="bannerIndPrice">Industrial Plots Price</label>
+            <input type="text" id="bannerIndPrice" name="ind_price" class="login-input" value="<?php echo htmlspecialchars((string)($heroBannerCfg['ind_price'] ?? '₹8,950')); ?>">
+          </div>
         </div>
 
-        <label style="display: inline-flex; align-items: center; gap: 8px; color: #e2e8f0; font-size: 0.85rem; margin-bottom: 14px; cursor: pointer;">
-          <input type="checkbox" name="show_cta" value="1" <?php echo !empty($heroBannerCfg['show_cta']) ? 'checked' : ''; ?>>
-          Show &ldquo;Get Latest Price&rdquo; &amp; &ldquo;Book a Site Visit&rdquo; CTA buttons overlay on banner
-        </label>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+          <label style="display: inline-flex; align-items: center; gap: 8px; color: #e2e8f0; font-size: 0.85rem; cursor: pointer;">
+            <input type="checkbox" name="show_text_overlay" value="1" <?php echo !empty($heroBannerCfg['show_text_overlay']) ? 'checked' : ''; ?>>
+            Show Heading, Subtitle &amp; Residential/Industrial Price Cards on Banner (Auto-ON for custom uploaded photos)
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 8px; color: #e2e8f0; font-size: 0.85rem; cursor: pointer;">
+            <input type="checkbox" name="show_cta" value="1" <?php echo !empty($heroBannerCfg['show_cta']) ? 'checked' : ''; ?>>
+            Show &ldquo;Get Latest Price&rdquo; &amp; &ldquo;Book a Site Visit&rdquo; CTA buttons on banner
+          </label>
+        </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="submit" name="banner_action" value="upload" class="btn-nav" style="background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; font-weight: 800; padding: 9px 18px;">
