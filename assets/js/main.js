@@ -643,11 +643,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 8. Comprehensive Indian Mobile Number Validator (Matching strict backend rules)
   function validateIndianMobileNumber(raw) {
-    let clean = (raw || '').replace(/\D/g, '');
-    if (clean.length > 10 && (clean.startsWith('91') || clean.startsWith('0'))) {
-      clean = clean.replace(/^(91|0)/, '');
+    const rawTrimmed = (raw || '').trim();
+    let digits = rawTrimmed.replace(/\D/g, '');
+    if (digits.length === 12 && digits.startsWith('91') && /^91[6-9]\d{9}$/.test(digits)) {
+      digits = digits.slice(2);
+    } else if (digits.length === 11 && digits.startsWith('0') && /^0[6-9]\d{9}$/.test(digits)) {
+      digits = digits.slice(1);
     }
-    clean = clean.slice(0, 10);
+
+    if (digits.length > 10) {
+      return { valid: false, clean: digits.slice(0, 10), message: 'Exact 10 digits only allowed (remove extra digits)' };
+    }
+
+    const clean = digits;
 
     if (clean.length < 10) {
       return { valid: false, clean, message: `${10 - clean.length} more digit${10 - clean.length > 1 ? 's' : ''} required` };
@@ -667,17 +675,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (/(\d)\1{5,}/.test(clean)) {
       return { valid: false, clean, message: 'Please enter valid mobile number (unrealistic repetition)' };
     }
-    // Reject repetitive 2-digit patterns (9898989898, 9797979797, 9191919191)
-    if (/^(\d{2})\1{4}$/.test(clean)) {
-      return { valid: false, clean, message: 'Please enter genuine mobile number (pattern detected)' };
-    }
-    // Reject repetitive 3-digit patterns (9879879879)
-    if (/^(\d{3})\1{2}\d$/.test(clean)) {
+    // Reject repetitive 2-digit, 3-digit, or 5-digit patterns (9898989898, 9879879879, 9876598765)
+    if (/^(\d{2})\1{4}$/.test(clean) || /^(\d{3})\1{2}\d$/.test(clean) || /^(\d{5})\1$/.test(clean)) {
       return { valid: false, clean, message: 'Please enter genuine mobile number (pattern detected)' };
     }
     // Reject 7 or more trailing zeros
     if (/^[6-9]0{7,}$/.test(clean)) {
       return { valid: false, clean, message: 'Please enter genuine mobile number' };
+    }
+    // Reject sequential runs of 7+ ascending or descending digits
+    const ascSeq = '01234567890123456789';
+    const descSeq = '98765432109876543210';
+    for (let i = 0; i <= 3; i++) {
+      const part = clean.slice(i, i + 7);
+      if (ascSeq.includes(part) || descSeq.includes(part)) {
+        return { valid: false, clean, message: 'Please enter genuine 10-digit mobile number (sequential digits)' };
+      }
     }
     // Blacklisted dummy sequences
     const blacklisted = [
@@ -832,6 +845,184 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  function validateLeadEmailAddress(raw) {
+    const email = (raw || '').trim().toLowerCase();
+    if (!email) {
+      return { valid: false, email: '', message: 'Email address compulsory hai (OTP verification ke liye).' };
+    }
+    if (email.length > 180 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
+      return { valid: false, email, message: 'Please enter a valid email address (e.g. name@gmail.com).' };
+    }
+    return { valid: true, email, message: 'Valid email address' };
+  }
+
+  // Shared Email OTP state controller across Hero & Dedicated Contact forms
+  const otpFormControllers = {};
+
+  function setupOtpFormController(cfg) {
+    const emailEl = document.getElementById(cfg.emailId);
+    const sendBtn = document.getElementById(cfg.sendBtnId);
+    const otpWrap = document.getElementById(cfg.otpWrapId);
+    const otpEl = document.getElementById(cfg.otpId);
+    const otpFeedback = document.getElementById(cfg.otpFeedbackId);
+
+    const state = {
+      sentEmail: '',
+      timerId: null,
+      cooldown: 0,
+      setStatus(type, html) {
+        if (!otpFeedback) return;
+        otpFeedback.className = type ? `phone-feedback ${type}` : 'phone-feedback';
+        otpFeedback.innerHTML = html;
+      },
+      startCooldown(seconds) {
+        if (state.timerId) clearInterval(state.timerId);
+        state.cooldown = Math.max(1, parseInt(seconds, 10) || 30);
+        const renderBtn = () => {
+          if (!sendBtn) return;
+          if (state.cooldown > 0) {
+            sendBtn.disabled = true;
+            sendBtn.textContent = `Resend (${state.cooldown}s)`;
+          } else {
+            sendBtn.disabled = false;
+            sendBtn.textContent = state.sentEmail ? 'Resend OTP' : 'Send OTP';
+          }
+        };
+        renderBtn();
+        state.timerId = setInterval(() => {
+          state.cooldown -= 1;
+          renderBtn();
+          if (state.cooldown <= 0) {
+            clearInterval(state.timerId);
+            state.timerId = null;
+          }
+        }, 1000);
+      },
+      sendOtp(autoTriggered) {
+        const emailCheck = validateLeadEmailAddress(emailEl ? emailEl.value : '');
+        if (!emailCheck.valid) {
+          state.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> ' + emailCheck.message);
+          if (emailEl) emailEl.focus();
+          return Promise.resolve(false);
+        }
+
+        const nameEl = document.getElementById(cfg.nameId);
+        const phoneEl = document.getElementById(cfg.phoneId);
+        const phoneVal = phoneEl ? phoneEl.value.trim() : '';
+        if (phoneVal !== '') {
+          const phoneCheck = validateIndianMobileNumber(phoneVal);
+          if (!phoneCheck.valid) {
+            state.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> Pehle sahi 10-digit mobile number dalein.');
+            if (phoneEl) phoneEl.focus();
+            return Promise.resolve(false);
+          }
+        }
+
+        if (sendBtn) {
+          sendBtn.disabled = true;
+          sendBtn.textContent = 'Sending...';
+        }
+        state.setStatus('hint', '<i class="fa-solid fa-spinner fa-spin"></i> Sending 6-digit OTP to ' + emailCheck.email + '...');
+
+        const fd = new FormData();
+        fd.append('email', emailCheck.email);
+        fd.append('name', nameEl ? nameEl.value.trim() : '');
+        fd.append('phone', phoneVal);
+
+        return fetch('send-otp.php', {
+          method: 'POST',
+          body: fd,
+          credentials: 'same-origin'
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            state.sentEmail = emailCheck.email;
+            if (otpWrap) otpWrap.style.display = 'block';
+            if (otpEl) {
+              otpEl.value = '';
+              setTimeout(() => otpEl.focus(), 60);
+            }
+            const prefix = autoTriggered ? 'OTP email par bheja gaya hai! ' : '';
+            state.setStatus('success', '<i class="fa-solid fa-circle-check"></i> ' + prefix + (data.message || 'OTP sent to your email.'));
+            state.startCooldown(data.retry_after || 30);
+            return true;
+          }
+
+          state.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> ' + (data.message || 'Failed to send OTP.'));
+          if (data.retry_after) {
+            state.sentEmail = emailCheck.email;
+            if (otpWrap) otpWrap.style.display = 'block';
+            state.startCooldown(data.retry_after);
+          } else if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = state.sentEmail ? 'Resend OTP' : 'Send OTP';
+          }
+          return false;
+        })
+        .catch(() => {
+          state.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> Network error while sending OTP. Please try again.');
+          if (sendBtn) {
+            sendBtn.disabled = false;
+            sendBtn.textContent = state.sentEmail ? 'Resend OTP' : 'Send OTP';
+          }
+          return false;
+        });
+      }
+    };
+
+    if (sendBtn) {
+      sendBtn.addEventListener('click', () => {
+        state.sendOtp(false);
+      });
+    }
+
+    if (emailEl) {
+      emailEl.addEventListener('input', () => {
+        const current = emailEl.value.trim().toLowerCase();
+        if (state.sentEmail && current !== state.sentEmail) {
+          state.sentEmail = '';
+          if (otpEl) otpEl.value = '';
+          if (sendBtn && !state.timerId) sendBtn.textContent = 'Send OTP';
+          state.setStatus('hint', '<i class="fa-solid fa-circle-info"></i> Email changed — click "Send OTP" for the new email.');
+        }
+      });
+    }
+
+    if (otpEl) {
+      otpEl.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 6);
+        if (this.value.length === 6) {
+          state.setStatus('success', '<i class="fa-solid fa-circle-check"></i> 6-digit OTP entered — click submit button to verify &amp; download brochure.');
+        }
+      });
+    }
+
+    otpFormControllers[cfg.key] = state;
+  }
+
+  setupOtpFormController({
+    key: 'hero',
+    nameId: 'heroName',
+    phoneId: 'heroPhone',
+    emailId: 'heroEmail',
+    sendBtnId: 'heroSendOtpBtn',
+    otpWrapId: 'heroOtpWrap',
+    otpId: 'heroOtp',
+    otpFeedbackId: 'heroOtpFeedback'
+  });
+
+  setupOtpFormController({
+    key: 'contact',
+    nameId: 'dName',
+    phoneId: 'dPhone',
+    emailId: 'dEmail',
+    sendBtnId: 'dSendOtpBtn',
+    otpWrapId: 'dOtpWrap',
+    otpId: 'dOtp',
+    otpFeedbackId: 'dOtpFeedback'
+  });
+
   // 8b. Hero Lead Capture Form Submission Handler
   window.handleHeroFormSubmit = function(e) {
     if (e) e.preventDefault();
@@ -839,12 +1030,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const phoneInput = document.getElementById('heroPhone');
     const feedbackEl = document.getElementById('heroPhoneFeedback');
     const wrapEl = phoneInput ? phoneInput.closest('.hlc-input-wrap, .phone-input-wrap') : null;
+    const emailInput = document.getElementById('heroEmail');
+    const otpInput = document.getElementById('heroOtp');
+    const otpCtrl = otpFormControllers.hero;
     const interestInput = document.getElementById('heroInterest');
     const budgetInput = document.getElementById('heroBudget');
     const sourceInput = document.getElementById('heroSource');
 
     const name = nameInput ? nameInput.value.trim() : '';
     const rawPhone = phoneInput ? phoneInput.value.trim() : '';
+    const rawEmail = emailInput ? emailInput.value.trim() : '';
+    const otp = otpInput ? otpInput.value.replace(/\D/g, '').trim() : '';
     const interest = interestInput ? interestInput.value : 'Residential Plots (Starting @ ₹12,450/yd)';
     const budget = budgetInput ? budgetInput.value : '';
     const enquirySource = sourceInput ? sourceInput.value : '';
@@ -872,6 +1068,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const phone = check.clean;
 
+    const emailCheck = validateLeadEmailAddress(rawEmail);
+    if (!emailCheck.valid) {
+      if (otpCtrl) otpCtrl.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> ' + emailCheck.message);
+      alert(emailCheck.message);
+      if (emailInput) emailInput.focus();
+      return false;
+    }
+    const email = emailCheck.email;
+
     if (!budget) {
       alert('Please select your investment budget.');
       if (budgetInput) budgetInput.focus();
@@ -884,17 +1089,33 @@ document.addEventListener('DOMContentLoaded', () => {
       return false;
     }
 
+    // Require Email OTP before submitting form
+    if (!otpCtrl || otpCtrl.sentEmail !== email) {
+      if (otpCtrl) {
+        otpCtrl.sendOtp(true);
+      }
+      return false;
+    }
+
+    if (!/^\d{6}$/.test(otp)) {
+      otpCtrl.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> Please enter the 6-digit OTP sent to ' + email);
+      alert('Kripya email par aaya 6-digit OTP dalein tabhi form submit hoga.');
+      if (otpInput) otpInput.focus();
+      return false;
+    }
+
     // Success / Loading UI state
     const successBox = document.getElementById('heroFormSuccess');
     const submitBtn = document.getElementById('heroSubmitBtn');
+    const defaultBtnHtml = '<span>Get Latest Price &amp; Project Details</span> <i class="fa-solid fa-arrow-right ms-2"></i>';
     if (successBox) successBox.style.display = 'none';
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Connecting to WhatsApp...</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying OTP &amp; Submitting...</span>';
     }
 
     const whatsappNum = (window.DHOLERA_CONFIG && window.DHOLERA_CONFIG.whatsapp) || '918950591781';
-    let textMsg = `Hi, My name is ${name} (Mobile: ${phone}). I am interested in ${interest} in Dholera SIR.`;
+    let textMsg = `Hi, My name is ${name} (Mobile: ${phone}, Email: ${email}). I am interested in ${interest} in Dholera SIR.`;
     if (budget) {
       textMsg += ` My investment budget is ${budget}.`;
     }
@@ -905,6 +1126,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const formData = new FormData();
     formData.append('name', name);
     formData.append('phone', phone);
+    formData.append('email', email);
+    formData.append('otp', otp);
     formData.append('interest', interest);
     formData.append('budget', budget);
     formData.append('enquiry_source', enquirySource);
@@ -912,15 +1135,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetch('save-lead.php', {
       method: 'POST',
-      body: formData
+      body: formData,
+      credentials: 'same-origin'
     })
     .then(r => r.json())
     .then(data => {
       if (!data.success) {
-        alert(data.message || 'Please check your mobile number.');
+        if (data.field === 'otp' && otpCtrl) {
+          otpCtrl.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> ' + data.message);
+          if (otpInput) otpInput.focus();
+        }
+        alert(data.message || 'Please check your details & OTP.');
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<span>Get Latest Price &amp; Project Details</span> <i class="fa-solid fa-arrow-right ms-2"></i>';
+          submitBtn.innerHTML = defaultBtnHtml;
         }
         if (successBox) successBox.style.display = 'none';
         return;
@@ -942,7 +1170,7 @@ document.addEventListener('DOMContentLoaded', () => {
         successBox.innerHTML = `
           <div style="text-align:center; padding:12px 6px;">
             <i class="fa-solid fa-circle-check" style="font-size:2rem; color:#22c55e; margin-bottom:8px;"></i>
-            <h4 style="color:#0f172a; font-size:1.1rem; font-weight:700; margin-bottom:4px;">Brochure Downloading!</h4>
+            <h4 style="color:#0f172a; font-size:1.1rem; font-weight:700; margin-bottom:4px;">OTP Verified &amp; Brochure Downloading!</h4>
             <p style="color:#475569; font-size:0.82rem; margin-bottom:8px;">${data.pdf_title || 'Official Project PDF'} is downloading automatically.</p>
             <a href="${data.pdf_download_url || 'download.php'}" download class="btn btn-sm btn-gold" style="font-weight:700; font-size:0.8rem; padding:6px 14px;"><i class="fa-solid fa-file-arrow-down"></i> Download Again</a>
           </div>
@@ -954,15 +1182,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 1200);
     })
     .catch(() => {
-      setTimeout(() => {
-        window.location.href = waUrl;
-      }, 1200);
+      alert('Network error while verifying OTP. Please check your connection and try again.');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = defaultBtnHtml;
+      }
+      if (successBox) successBox.style.display = 'none';
     });
 
     return false;
   };
 
-  // 9. Dedicated Contact Section Form Handler with Strict Phone Validation
+  // 9. Dedicated Contact Section Form Handler with Strict Phone + Email OTP Validation
   window.handleDedicatedContactSubmit = function(e) {
     if (e) e.preventDefault();
     const nameInput = document.getElementById('dName');
@@ -970,12 +1201,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedbackEl = document.getElementById('dPhoneFeedback');
     const wrapEl = phoneInput ? phoneInput.closest('.phone-input-wrap') : null;
     const emailInput = document.getElementById('dEmail');
+    const otpInput = document.getElementById('dOtp');
+    const otpCtrl = otpFormControllers.contact;
     const interestInput = document.getElementById('dInterest');
     const messageInput = document.getElementById('dMessage');
 
     const name = nameInput ? nameInput.value.trim() : '';
     const rawPhone = phoneInput ? phoneInput.value.trim() : '';
-    const email = emailInput ? emailInput.value.trim() : '';
+    const rawEmail = emailInput ? emailInput.value.trim() : '';
+    const otp = otpInput ? otpInput.value.replace(/\D/g, '').trim() : '';
     const interest = interestInput ? interestInput.value : 'Residential Plots (Mayur Signature 2 @ Rojka)';
     const message = messageInput ? messageInput.value.trim() : '';
 
@@ -1002,16 +1236,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const phone = check.clean;
 
+    const emailCheck = validateLeadEmailAddress(rawEmail);
+    if (!emailCheck.valid) {
+      if (otpCtrl) otpCtrl.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> ' + emailCheck.message);
+      alert(emailCheck.message);
+      if (emailInput) emailInput.focus();
+      return false;
+    }
+    const email = emailCheck.email;
+
+    if (!otpCtrl || otpCtrl.sentEmail !== email) {
+      if (otpCtrl) {
+        otpCtrl.sendOtp(true);
+      }
+      return false;
+    }
+
+    if (!/^\d{6}$/.test(otp)) {
+      otpCtrl.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> Please enter the 6-digit OTP sent to ' + email);
+      alert('Kripya email par aaya 6-digit OTP dalein tabhi form submit hoga.');
+      if (otpInput) otpInput.focus();
+      return false;
+    }
+
     const successBox = document.getElementById('dFormSuccess');
     const submitBtn = document.getElementById('dSubmitBtn');
-    if (successBox) successBox.style.display = 'flex';
+    const defaultBtnHtml = '<i class="fa-brands fa-whatsapp fa-lg"></i> <span>Send Inquiry &amp; Receive Details on WhatsApp</span>';
+    if (successBox) successBox.style.display = 'none';
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Saving Lead &amp; Connecting...</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying OTP &amp; Submitting...</span>';
     }
 
     const whatsappNum = (window.DHOLERA_CONFIG && window.DHOLERA_CONFIG.whatsapp) || '918950591781';
-    let textMsg = `Hi, My name is ${name} (Mobile: ${phone}). I am contacting regarding ${interest} in Dholera SIR.`;
+    let textMsg = `Hi, My name is ${name} (Mobile: ${phone}, Email: ${email}). I am contacting regarding ${interest} in Dholera SIR.`;
     if (message) {
       textMsg += ` Requirement: ${message}`;
     }
@@ -1021,21 +1279,27 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('name', name);
     formData.append('phone', phone);
     formData.append('email', email);
+    formData.append('otp', otp);
     formData.append('interest', interest);
     formData.append('message', message);
     formData.append('source', 'Dedicated Contact Us Section Form');
 
     fetch('save-lead.php', {
       method: 'POST',
-      body: formData
+      body: formData,
+      credentials: 'same-origin'
     })
     .then(r => r.json())
     .then(data => {
       if (!data.success) {
+        if (data.field === 'otp' && otpCtrl) {
+          otpCtrl.setStatus('error', '<i class="fa-solid fa-circle-xmark"></i> ' + data.message);
+          if (otpInput) otpInput.focus();
+        }
         alert(data.message || 'Validation error');
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp fa-lg"></i> <span>Send Inquiry &amp; Receive Details on WhatsApp</span>';
+          submitBtn.innerHTML = defaultBtnHtml;
         }
         if (successBox) successBox.style.display = 'none';
         return;
@@ -1053,10 +1317,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (successBox) {
+        successBox.style.display = 'flex';
         successBox.innerHTML = `
-          <div style="text-align:center; padding:16px 10px;">
+          <div style="text-align:center; padding:16px 10px; width:100%;">
             <i class="fa-solid fa-circle-check" style="font-size:2.4rem; color:#22c55e; margin-bottom:10px;"></i>
-            <h4 style="color:#ffffff; font-size:1.25rem; font-weight:700; margin-bottom:6px;">Thank You ${name}! Brochure Downloading...</h4>
+            <h4 style="color:#ffffff; font-size:1.25rem; font-weight:700; margin-bottom:6px;">OTP Verified! Brochure Downloading...</h4>
             <p style="color:#cbd5e1; font-size:0.9rem; margin-bottom:14px;">Your official PDF <strong>${data.pdf_title || 'Project Brochure'}</strong> has been triggered automatically.</p>
             <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
               <a href="${data.pdf_download_url || 'download.php'}" download class="btn btn-sm btn-gold" style="padding:8px 16px; border-radius:6px; font-weight:700;"><i class="fa-solid fa-file-arrow-down"></i> Download PDF Again</a>
@@ -1071,9 +1336,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 1400);
     })
     .catch(() => {
-      setTimeout(() => {
-        window.location.href = waUrl;
-      }, 1400);
+      alert('Network error while verifying OTP. Please check your connection and try again.');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = defaultBtnHtml;
+      }
+      if (successBox) successBox.style.display = 'none';
     });
 
     return false;
@@ -1089,13 +1357,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const wrap = el ? el.closest('.phone-input-wrap, .hlc-input-wrap') : null;
 
     if (el) {
+      el.addEventListener('keydown', function(ev) {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        const allowedKeys = ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'];
+        if (allowedKeys.includes(ev.key)) return;
+        if (!/^\d$/.test(ev.key)) {
+          ev.preventDefault();
+          return;
+        }
+        const selectionLen = Math.abs((this.selectionEnd || 0) - (this.selectionStart || 0));
+        const currentDigits = this.value.replace(/\D/g, '');
+        if (currentDigits.length >= 10 && selectionLen === 0) {
+          ev.preventDefault();
+        }
+      });
+
       el.addEventListener('input', function() {
         // Strip non-digits
         let val = this.value.replace(/\D/g, '');
 
-        // If user typed leading 0 or 91 with full number, strip prefix
-        if (val.length > 10 && (val.startsWith('91') || val.startsWith('0'))) {
-          val = val.replace(/^(91|0)/, '');
+        // Only auto-strip country code 91/0 when pasting an exact 11-12 digit Indian format
+        if (val.length === 12 && /^91[6-9]\d{9}$/.test(val)) {
+          val = val.slice(2);
+        } else if (val.length === 11 && /^0[6-9]\d{9}$/.test(val)) {
+          val = val.slice(1);
         }
 
         // Real-time block non-6-9 first digit
@@ -1112,7 +1397,7 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        // Limit to 10 digits
+        // Strict 10-digit cap
         val = val.slice(0, 10);
         this.value = val;
 

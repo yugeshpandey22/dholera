@@ -324,7 +324,21 @@ require_once __DIR__ . '/includes/header.php';
               </div>
               <div id="heroPhoneFeedback" class="phone-feedback mb-2"></div>
 
-              <!-- 3. Interested In (Two Project Categories: Residential @ ₹12,450 / Industrial @ ₹8,950) -->
+              <!-- 3. Compulsory Email Address + Send OTP -->
+              <div class="hlc-input-wrap hlc-email-otp-wrap mb-1">
+                <span class="hlc-input-icon"><i class="fa-regular fa-envelope"></i></span>
+                <input type="email" id="heroEmail" name="email" class="form-control hlc-input" placeholder="Email Address *" required autocomplete="email">
+                <button type="button" id="heroSendOtpBtn" class="hlc-otp-btn">Send OTP</button>
+              </div>
+              <div id="heroOtpWrap" style="display:none;">
+                <div class="hlc-input-wrap hlc-otp-input-wrap mb-1">
+                  <span class="hlc-input-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                  <input type="text" id="heroOtp" name="otp" class="form-control hlc-input hlc-otp-input" placeholder="Enter 6-digit Email OTP *" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code">
+                </div>
+              </div>
+              <div id="heroOtpFeedback" class="phone-feedback mb-1"></div>
+
+              <!-- 4. Interested In (Two Project Categories: Residential @ ₹12,450 / Industrial @ ₹8,950) -->
               <div class="hlc-input-wrap mb-3">
                 <span class="hlc-input-icon"><i class="fa-solid fa-city"></i></span>
                 <select id="heroInterest" name="interest" class="form-select hlc-select" required>
@@ -2002,7 +2016,7 @@ require_once __DIR__ . '/includes/header.php';
               <p>Leave your verified contact details and our senior Dholera consultant will connect within 15 minutes.</p>
             </div>
 
-            <form id="dedicatedContactForm" class="dedicated-contact-form" data-minecrm-server="1" onsubmit="return handleDedicatedContactSubmit(event);">
+            <form id="dedicatedContactForm" class="dedicated-contact-form" data-minecrm-server="1" onsubmit="return handleDedicatedContactSubmit(event);" novalidate>
               <!-- Name & Mobile Row -->
               <div class="form-row-2">
                 <div class="form-group">
@@ -2022,8 +2036,12 @@ require_once __DIR__ . '/includes/header.php';
               <!-- Email & Interest Row -->
               <div class="form-row-2">
                 <div class="form-group">
-                  <label for="dEmail"><i class="fa-solid fa-envelope"></i> Email Address <span class="opt">(Optional)</span></label>
-                  <input type="email" id="dEmail" name="email" class="form-ctrl" placeholder="name@example.com" autocomplete="email">
+                  <label for="dEmail"><i class="fa-solid fa-envelope"></i> Email Address (OTP Required) <span class="req">*</span></label>
+                  <div class="contact-email-otp-wrap">
+                    <input type="email" id="dEmail" name="email" class="form-ctrl contact-email-ctrl" placeholder="name@example.com" required autocomplete="email">
+                    <button type="button" id="dSendOtpBtn" class="contact-otp-btn">Send OTP</button>
+                  </div>
+                  <div class="phone-feedback" id="dOtpFeedback"></div>
                 </div>
                 <div class="form-group">
                   <label for="dInterest"><i class="fa-solid fa-city"></i> Plot Category <span class="req">*</span></label>
@@ -2035,6 +2053,12 @@ require_once __DIR__ . '/includes/header.php';
                     <option value="Request 2026 Price Sheet &amp; Layout Plan">Request 2026 Price Sheet &amp; Layout Plan</option>
                   </select>
                 </div>
+              </div>
+
+              <!-- Email OTP Verification Row (Revealed after Send OTP) -->
+              <div class="form-group" id="dOtpWrap" style="display: none;">
+                <label for="dOtp"><i class="fa-solid fa-shield-halved"></i> Enter 6-Digit Email OTP <span class="req">*</span></label>
+                <input type="text" id="dOtp" name="otp" class="form-ctrl contact-otp-input" placeholder="6-digit OTP sent to your email" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code">
               </div>
 
               <!-- Message / Requirement -->

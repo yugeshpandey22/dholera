@@ -12,10 +12,12 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/includes/lead_validation.php';
 
 $name          = trim($_POST['name'] ?? '');
 $phone         = trim($_POST['phone'] ?? '');
 $email         = trim($_POST['email'] ?? '');
+$otp           = trim($_POST['otp'] ?? '');
 $interest      = trim($_POST['interest'] ?? 'Residential Plots (Starting @ ₹12,450/yd)');
 $budget        = trim($_POST['budget'] ?? '');
 $enquirySource = trim($_POST['enquiry_source'] ?? '');
@@ -23,110 +25,41 @@ $message       = trim($_POST['message'] ?? '');
 $formType      = trim($_POST['source'] ?? 'Hero Banner Lead Form');
 
 if (empty($name)) {
-    echo json_encode(['success' => false, 'message' => 'Please enter your full name.']);
+    echo json_encode(['success' => false, 'field' => 'name', 'message' => 'Please enter your full name.']);
     exit;
 }
 
-if (empty($phone)) {
-    echo json_encode(['success' => false, 'message' => 'Please enter your 10-digit mobile number.']);
-    exit;
-}
-
-// 📱 AIRTIGHT INDIAN MOBILE NUMBER VALIDATION (Rejects all dummy, sequential, and non-Indian numbers)
-$phoneClean = preg_replace('/\D/', '', $phone);
-
-// Handle leading country code 91 or 0
-if (strlen($phoneClean) > 10 && (substr($phoneClean, 0, 2) === '91' || substr($phoneClean, 0, 1) === '0')) {
-    $phoneClean = substr($phoneClean, -10);
-}
-
-// 1. Must be exactly 10 digits
-if (strlen($phoneClean) !== 10) {
+// Strict 10-digit Indian mobile validation
+$phoneCheck = validateStrictIndianMobile($phone);
+if (!$phoneCheck['valid']) {
     echo json_encode([
         'success' => false,
-        'message' => 'Please enter a valid 10-digit mobile number.'
+        'field'   => 'phone',
+        'message' => $phoneCheck['message']
     ]);
     exit;
 }
+$phoneClean = $phoneCheck['clean'];
 
-// 2. Must start with 6, 7, 8, or 9
-if (!preg_match('/^[6-9]/', $phoneClean)) {
+// Compulsory email validation
+$emailCheck = validateLeadEmail($email);
+if (!$emailCheck['valid']) {
     echo json_encode([
         'success' => false,
-        'message' => 'Please enter a valid Indian mobile number starting with 6, 7, 8 or 9.'
+        'field'   => 'email',
+        'message' => $emailCheck['message']
     ]);
     exit;
 }
+$email = $emailCheck['email'];
 
-// 3. Reject all identical digits (e.g. 9999999999, 8888888888)
-if (preg_match('/^(\d)\1{9}$/', $phoneClean)) {
+// Compulsory Email OTP verification before saving or dispatching lead
+$otpCheck = verifyLeadEmailOtp($email, $otp);
+if (!$otpCheck['valid']) {
     echo json_encode([
         'success' => false,
-        'message' => 'Please enter your genuine mobile number (repeated digits detected).'
-    ]);
-    exit;
-}
-
-// 4. Reject 6 or more identical consecutive digits (e.g. 9999991234, 9000000123)
-if (preg_match('/(\d)\1{5,}/', $phoneClean)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please enter a valid mobile number (unrealistic consecutive digits).'
-    ]);
-    exit;
-}
-
-// 5. Reject repetitive 2-digit patterns (e.g. 9898989898, 9797979797, 9191919191, 9090909090)
-if (preg_match('/^(\d{2})\1{4}$/', $phoneClean)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please enter your genuine mobile number (pattern detected).'
-    ]);
-    exit;
-}
-
-// 6. Reject repetitive 3-digit patterns (e.g. 9879879879)
-if (preg_match('/^(\d{3})\1{2}\d$/', $phoneClean)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please enter your genuine mobile number (pattern detected).'
-    ]);
-    exit;
-}
-
-// 7. Reject 7 or more trailing zeros (e.g. 9000000000, 8900000000)
-if (preg_match('/^[6-9]0{7,}$/', $phoneClean)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please enter your genuine 10-digit mobile number.'
-    ]);
-    exit;
-}
-
-// 8. Reject known fake, dummy & test sequences
-$blacklistedPhones = [
-    '1234567890', '0123456789', '9876543210', '8765432109', '7654321098',
-    '6789012345', '9123456789', '9898989898', '9797979797', '9090909090',
-    '8989898989', '7878787878', '6767676767', '9999988888', '8888899999',
-    '9876500000', '9876598765', '9988776655', '9012345678', '9999999999',
-    '8888888888', '7777777777', '6666666666', '9111111111', '9222222222',
-    '9333333333', '9444444444', '9555555555', '9666666666', '9777777777',
-    '9888888888', '9000000000', '8000000000', '7000000000', '6000000000'
-];
-
-if (in_array($phoneClean, $blacklistedPhones, true)) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please enter your genuine 10-digit mobile number to receive rates & details.'
-    ]);
-    exit;
-}
-
-// 9. Reject numbers with fewer than 3 unique digits (e.g. 9999999991, 9111111111)
-if (count(count_chars($phoneClean, 1)) < 3) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Please enter your genuine 10-digit Indian mobile number.'
+        'field'   => 'otp',
+        'message' => $otpCheck['message']
     ]);
     exit;
 }
@@ -179,6 +112,7 @@ $newLead = [
     'phone_raw'      => $phoneClean,
     'country_code'   => '+91',
     'email'          => $email,
+    'email_verified' => true,
     'interest'       => $interest,
     'budget'         => $budget,
     'enquiry_source' => $enquirySource,
@@ -223,13 +157,14 @@ foreach ($csvFiles as $csvFile) {
     $fp = @fopen($csvFile, 'a');
     if ($fp) {
         if ($isNew) {
-            fputcsv($fp, ['Lead ID', 'Timestamp (IST)', 'Customer Name', 'Mobile Number', 'Plot Interest', 'Budget', 'Enquiry Source', 'Form Location', 'Traffic Source', 'Device', 'IP Address'], ',', '"', '\\');
+            fputcsv($fp, ['Lead ID', 'Timestamp (IST)', 'Customer Name', 'Mobile Number', 'Email (OTP Verified)', 'Plot Interest', 'Budget', 'Enquiry Source', 'Form Location', 'Traffic Source', 'Device', 'IP Address'], ',', '"', '\\');
         }
         fputcsv($fp, [
             $newLead['id'],
             $timestamp,
             $name,
             '+91 ' . $phoneClean,
+            $email,
             $interest,
             $budget,
             $enquirySource,
@@ -249,6 +184,7 @@ $body = "New Lead Received from Dholera Smart City Landing Page:\n\n"
       . "--------------------------------------------------\n"
       . "Customer Name    : " . $name . "\n"
       . "Mobile Number    : +91 " . $phoneClean . "\n"
+      . "Email (Verified) : " . $email . "\n"
       . "Plot Interest    : " . $interest . "\n"
       . "Investment Budget: " . (!empty($budget) ? $budget : 'Not Specified') . "\n"
       . "Enquiry Source   : " . (!empty($enquirySource) ? $enquirySource : 'Direct') . "\n"

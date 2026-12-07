@@ -1340,6 +1340,51 @@ ul {
   padding-left: 0;
 }
 
+/* Inline Email OTP Button & Verification Input in Hero Form */
+.hlc-email-otp-wrap {
+  padding-right: 4px;
+}
+
+.hlc-otp-btn {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: none;
+  background: #0f172a;
+  color: #fbbf24;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.hlc-otp-btn:hover:not(:disabled) {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+.hlc-otp-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.hlc-otp-input-wrap {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.hlc-otp-input {
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.hlc-otp-input::placeholder {
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
 /* Primary Form Button (Golden/Orange gradient with arrow - Modern Pill Shape) */
 .btn-hero-submit {
   background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 60%, #f59e0b 100%);
@@ -7597,6 +7642,65 @@ body.promo-modal-open {
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
+}
+
+.dedicated-contact-form .contact-email-otp-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(11, 21, 40, 0.85);
+  overflow: hidden;
+  padding-right: 6px;
+  transition: all 0.25s ease;
+}
+
+.dedicated-contact-form .contact-email-otp-wrap:focus-within {
+  border-color: var(--accent-gold, #fbbf24);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+}
+
+.dedicated-contact-form .contact-email-ctrl {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  flex: 1;
+  min-width: 0;
+}
+
+.dedicated-contact-form .contact-otp-btn {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: none;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #0f172a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.dedicated-contact-form .contact-otp-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.dedicated-contact-form .contact-otp-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.dedicated-contact-form .contact-otp-input {
+  letter-spacing: 4px;
+  font-weight: 700;
+  border-color: rgba(251, 191, 36, 0.7);
+}
+
+.dedicated-contact-form .contact-otp-input::placeholder {
+  letter-spacing: normal;
+  font-weight: 400;
 }
 
 .dedicated-contact-form .textarea-ctrl {
