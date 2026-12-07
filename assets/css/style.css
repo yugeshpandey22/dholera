@@ -1125,13 +1125,21 @@ ul {
   line-height: 0;
 }
 
-/* Single main banner image - 3071 x 1254 */
+/* Single main banner image - 3804 x 1112 */
 .hero-banner-main-img {
   width: 100%;
   height: auto;
   display: block;
   object-fit: cover;
-  aspect-ratio: 3071 / 1254;
+  object-position: left center;
+  aspect-ratio: 3804 / 1112;
+}
+
+@media (min-width: 992px) {
+  .hero-banner-main-img {
+    min-height: 545px;
+    max-height: 640px;
+  }
 }
 
 /* Form overlay pinned strictly to the far right on desktop (positioned high in open sky zone) */

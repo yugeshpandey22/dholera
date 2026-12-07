@@ -282,18 +282,18 @@ require_once __DIR__ . '/includes/header.php';
     <h1 class="visually-hidden">Dholera Smart City Plots - Buy Residential &amp; Industrial Plots for Sale in Dholera SIR | High-ROI Dholera Land &amp; Property Investment</h1>
 
     <div class="hero-banner-wrapper">
-      <!-- Fast-Loading High-Performance Hero Banner (WebP + Mobile Srcset + Fallback) -->
+      <!-- Fast-Loading High-Performance Hero Banner (WebP + Mobile Srcset) -->
       <picture>
-        <source media="(max-width: 768px)" srcset="assets/images/banner3-mobile.webp?v=3.0" type="image/webp">
-        <source srcset="assets/images/banner3.webp?v=3.0" type="image/webp">
-        <img src="assets/images/banner3.jpeg?v=3.0"
-          alt="Invest in Residential &amp; Industrial Plots in Dholera Smart City"
+        <source media="(max-width: 768px)" srcset="assets/images/banner3-mobile.webp?v=3.2" type="image/webp">
+        <source srcset="assets/images/banner3.webp?v=3.2" type="image/webp">
+        <img src="assets/images/banner3.webp?v=3.2"
+          alt="Invest in Dholera Smart City – Residential &amp; Industrial Plots"
           class="hero-banner-main-img"
           loading="eager"
           fetchpriority="high"
           decoding="sync"
-          width="3071"
-          height="1255">
+          width="3804"
+          height="1112">
       </picture>
 
       <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
