@@ -385,12 +385,6 @@ require_once __DIR__ . '/includes/header.php';
                 <i class="fa-solid fa-arrow-right ms-2"></i>
               </button>
 
-              <!-- Secondary WhatsApp CTA Button (Green Pill) -->
-              <a href="<?php echo $WHATSAPP_LINK; ?>" target="_blank" rel="noopener noreferrer" class="btn btn-hero-whatsapp w-100">
-                <i class="fa-brands fa-whatsapp fa-lg"></i>
-                <span>WhatsApp Now</span>
-              </a>
-
               <!-- Success Message Container -->
               <div id="heroFormSuccess" class="hero-form-success" style="display:none;"></div>
             </form>
