@@ -720,39 +720,52 @@ $totalLeads = count($leads);
     }
     .btn-nav-gold:hover { transform: translateY(-1px); }
 
-    /* Dashboard Shell & Left Sidebar Layout */
+    /* Dashboard Full-Height Docked Sidebar & Workspace Layout */
     .dash-container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 20px 20px 60px;
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
     .admin-shell {
       display: grid;
-      grid-template-columns: 245px minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
+      grid-template-columns: 264px minmax(0, 1fr);
+      gap: 0;
+      min-height: calc(100vh - 69px);
+      align-items: stretch;
     }
 
     .admin-sidebar {
       position: sticky;
-      top: 84px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 14px 12px;
+      top: 69px;
+      height: calc(100vh - 69px);
+      overflow-y: auto;
+      background: linear-gradient(180deg, #0e1629 0%, #090f1e 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .sidebar-nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .sidebar-section-label {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: #64748b;
-      padding: 4px 10px 6px;
+      padding: 12px 12px 6px;
+    }
+
+    .sidebar-section-label:first-child {
+      padding-top: 2px;
     }
 
     .sidebar-btn {
@@ -761,13 +774,13 @@ $totalLeads = count($leads);
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 13px;
-      border-radius: 11px;
+      padding: 11px 14px;
+      border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
-      color: #cbd5e1;
+      color: #94a3b8;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.87rem;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -777,26 +790,31 @@ $totalLeads = count($leads);
     .sidebar-btn-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
 
     .sidebar-btn-left i {
       width: 18px;
       text-align: center;
-      font-size: 0.95rem;
-      color: #94a3b8;
+      font-size: 0.96rem;
+      color: #64748b;
       transition: color 0.18s ease;
     }
 
     .sidebar-btn:hover {
       background: rgba(255, 255, 255, 0.05);
-      color: #ffffff;
+      color: #f8fafc;
+    }
+
+    .sidebar-btn:hover .sidebar-btn-left i {
+      color: #cbd5e1;
     }
 
     .sidebar-btn.active {
-      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18) 0%, rgba(245, 158, 11, 0.1) 100%);
-      border-color: rgba(251, 191, 36, 0.45);
+      background: linear-gradient(90deg, rgba(251, 191, 36, 0.16) 0%, rgba(251, 191, 36, 0.04) 100%);
+      border-color: rgba(251, 191, 36, 0.35);
+      box-shadow: inset 3px 0 0 #fbbf24;
       color: #fbbf24;
       font-weight: 700;
     }
@@ -808,9 +826,9 @@ $totalLeads = count($leads);
     .sidebar-count {
       font-size: 0.7rem;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 50px;
-      background: rgba(148, 163, 184, 0.16);
+      background: rgba(148, 163, 184, 0.14);
       color: #cbd5e1;
     }
 
@@ -819,8 +837,44 @@ $totalLeads = count($leads);
       color: #0f172a;
     }
 
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-footer-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.18s ease;
+    }
+
+    .sidebar-footer-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .sidebar-footer-link.logout:hover {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
     .admin-main-panels {
       min-width: 0;
+      padding: 26px 28px 60px;
+      max-width: 1400px;
+      width: 100%;
     }
 
     .admin-tab-panel {
@@ -840,23 +894,34 @@ $totalLeads = count($leads);
     @media (max-width: 960px) {
       .admin-shell {
         grid-template-columns: 1fr;
-        gap: 16px;
+        min-height: auto;
       }
       .admin-sidebar {
         position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         flex-direction: row;
         flex-wrap: nowrap;
         overflow-x: auto;
-        padding: 10px;
+        padding: 10px 14px;
         gap: 8px;
       }
-      .sidebar-section-label {
+      .sidebar-nav-group {
+        flex-direction: row;
+        gap: 8px;
+      }
+      .sidebar-section-label,
+      .sidebar-footer {
         display: none;
       }
       .sidebar-btn {
         width: auto;
         white-space: nowrap;
-        padding: 9px 12px;
+        padding: 9px 13px;
+      }
+      .admin-main-panels {
+        padding: 18px 14px 44px;
       }
     }
 
@@ -1062,30 +1127,45 @@ $totalLeads = count($leads);
     <?php endif; ?>
 
     <div class="admin-shell">
-      <!-- Left Sidebar Navigation -->
+      <!-- Left Docked Sidebar Navigation -->
       <aside class="admin-sidebar" aria-label="Admin Navigation">
-        <div class="sidebar-section-label">Admin Menu</div>
-        <button type="button" class="sidebar-btn active" data-tab="overview" onclick="openAdminTab('overview')">
-          <span class="sidebar-btn-left"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></span>
-        </button>
-        <button type="button" class="sidebar-btn" data-tab="leads" onclick="openAdminTab('leads')">
-          <span class="sidebar-btn-left"><i class="fa-solid fa-address-book"></i><span>Customer Leads</span></span>
-          <span class="sidebar-count"><?php echo count($leads); ?></span>
-        </button>
-        <button type="button" class="sidebar-btn" data-tab="banner" onclick="openAdminTab('banner')">
-          <span class="sidebar-btn-left"><i class="fa-solid fa-panorama"></i><span>Hero Banner</span></span>
-        </button>
-        <button type="button" class="sidebar-btn" data-tab="gallery" onclick="openAdminTab('gallery')">
-          <span class="sidebar-btn-left"><i class="fa-solid fa-images"></i><span>Gallery &amp; Updates</span></span>
-          <span class="sidebar-count"><?php echo count($galleryPosts); ?></span>
-        </button>
-        <button type="button" class="sidebar-btn" data-tab="smtp" onclick="openAdminTab('smtp')">
-          <span class="sidebar-btn-left"><i class="fa-solid fa-envelope-circle-check"></i><span>OTP / SMTP Email</span></span>
-        </button>
-        <button type="button" class="sidebar-btn" data-tab="visitors" onclick="openAdminTab('visitors')">
-          <span class="sidebar-btn-left"><i class="fa-solid fa-satellite-dish"></i><span>Live Visitors</span></span>
-          <span class="sidebar-count"><?php echo count($recentVisitors); ?></span>
-        </button>
+        <div class="sidebar-nav-group">
+          <div class="sidebar-section-label">Analytics &amp; CRM</div>
+          <button type="button" class="sidebar-btn active" data-tab="overview" onclick="openAdminTab('overview')">
+            <span class="sidebar-btn-left"><i class="fa-solid fa-chart-line"></i><span>Dashboard</span></span>
+          </button>
+          <button type="button" class="sidebar-btn" data-tab="leads" onclick="openAdminTab('leads')">
+            <span class="sidebar-btn-left"><i class="fa-solid fa-address-book"></i><span>Customer Leads</span></span>
+            <span class="sidebar-count"><?php echo count($leads); ?></span>
+          </button>
+          <button type="button" class="sidebar-btn" data-tab="visitors" onclick="openAdminTab('visitors')">
+            <span class="sidebar-btn-left"><i class="fa-solid fa-satellite-dish"></i><span>Live Visitors</span></span>
+            <span class="sidebar-count"><?php echo count($recentVisitors); ?></span>
+          </button>
+
+          <div class="sidebar-section-label">Website CMS</div>
+          <button type="button" class="sidebar-btn" data-tab="banner" onclick="openAdminTab('banner')">
+            <span class="sidebar-btn-left"><i class="fa-solid fa-panorama"></i><span>Hero Banner</span></span>
+          </button>
+          <button type="button" class="sidebar-btn" data-tab="gallery" onclick="openAdminTab('gallery')">
+            <span class="sidebar-btn-left"><i class="fa-solid fa-images"></i><span>Gallery &amp; Updates</span></span>
+            <span class="sidebar-count"><?php echo count($galleryPosts); ?></span>
+          </button>
+
+          <div class="sidebar-section-label">Settings</div>
+          <button type="button" class="sidebar-btn" data-tab="smtp" onclick="openAdminTab('smtp')">
+            <span class="sidebar-btn-left"><i class="fa-solid fa-envelope-circle-check"></i><span>OTP / SMTP Email</span></span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <a href="./" target="_blank" class="sidebar-footer-link">
+            <i class="fa-solid fa-globe"></i><span>Open Live Website</span>
+          </a>
+          <a href="admin.php?action=logout" data-admin-internal="1" class="sidebar-footer-link logout">
+            <i class="fa-solid fa-right-from-bracket"></i><span>Sign Out</span>
+          </a>
+        </div>
       </aside>
 
       <!-- Right Tabbed Panels -->
