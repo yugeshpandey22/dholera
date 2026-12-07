@@ -13,6 +13,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/lead_validation.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 $name          = trim($_POST['name'] ?? '');
 $phone         = trim($_POST['phone'] ?? '');
@@ -195,10 +196,8 @@ $body = "New Lead Received from Dholera Smart City Landing Page:\n\n"
       . "--------------------------------------------------\n\n"
       . "📞 Call customer immediately: +91 " . $phoneClean . "\n"
       . "💬 WhatsApp customer: https://api.whatsapp.com/send?phone=91" . $phoneClean . "\n";
-$headers = "From: leads@dholera.top\r\n"
-         . "Reply-To: leads@dholera.top\r\n"
-         . "X-Mailer: PHP/" . phpversion();
-@mail($to, $subject, $body, $headers);
+$htmlAdminBody = '<pre style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5;color:#0f172a;">' . htmlspecialchars($body, ENT_QUOTES, 'UTF-8') . '</pre>';
+sendDholeraEmail($to, $subject, $htmlAdminBody, $body, $email);
 
 // 4. Generate WhatsApp Redirect URL
 $whatsappNum = !empty($WHATSAPP_NUMBER) ? $WHATSAPP_NUMBER : '918950591781';

@@ -12,6 +12,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/lead_validation.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     http_response_code(405);
@@ -83,24 +84,24 @@ $htmlBody = '<!DOCTYPE html><html><body style="font-family:Arial,Helvetica,sans-
     . '<p style="margin:14px 0 0;font-size:12px;color:#94a3b8;">If you did not request this verification on ' . htmlspecialchars($domainHost, ENT_QUOTES, 'UTF-8') . ', you can safely ignore this email.</p>'
     . '</div></div></body></html>';
 
-$headers = "MIME-Version: 1.0\r\n"
-    . "Content-Type: text/html; charset=UTF-8\r\n"
-    . "From: Dholera Smart City <leads@{$domainHost}>\r\n"
-    . "Reply-To: leads@{$domainHost}\r\n"
-    . "X-Mailer: PHP/" . phpversion();
+$plainBody = "Hello " . ($nameRaw !== '' ? $nameRaw : 'Investor') . ",\n\n"
+    . "Your Dholera Smart City verification OTP is: {$otp}\n\n"
+    . "This OTP is valid for 10 minutes. Enter this code on the website to verify your email and submit your enquiry.\n\n"
+    . "Regards,\nDholera Smart City ({$domainHost})";
 
-$mailSent = @mail($email, $subject, $htmlBody, $headers);
-if (!$mailSent) {
+$mailRes = sendDholeraEmail($email, $subject, $htmlBody, $plainBody);
+if (empty($mailRes['ok'])) {
     unset($_SESSION['dholera_email_otp']);
     echo json_encode([
         'success' => false,
-        'message' => 'Could not send OTP email right now. Please check your email address or try again in a moment.'
+        'message' => 'Could not send OTP email right now. Please try again or contact support.'
     ]);
     exit;
 }
 
 echo json_encode([
     'success'     => true,
+    'method'      => $mailRes['method'] ?? 'mail',
     'message'     => "OTP sent to {$email}. Please check your Inbox or Spam folder.",
     'expires_in'  => $expiresIn,
     'retry_after' => $cooldownSeconds

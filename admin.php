@@ -23,6 +23,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/minecrm_helper.php';
 require_once __DIR__ . '/includes/gallery_helper.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 $adminUser     = trim((string)($ADMIN_USERNAME ?? ''));
 $adminPass     = trim((string)($ADMIN_PASSWORD ?? ''));
@@ -395,7 +396,48 @@ if ($isLoggedIn) {
     if (!empty($_GET['edit_gallery'])) {
         $editingGalleryPost = findGalleryPost((string)$_GET['edit_gallery']);
     }
+
+    // SMTP Email OTP Settings & Test Email Handler
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['smtp_action'])) {
+        $smtpAction = (string)$_POST['smtp_action'];
+        if ($smtpAction === 'save' || $smtpAction === 'test') {
+            $savedOk = saveDholeraMailConfig([
+                'smtp_host'   => $_POST['smtp_host'] ?? '',
+                'smtp_port'   => $_POST['smtp_port'] ?? 587,
+                'smtp_secure' => $_POST['smtp_secure'] ?? 'tls',
+                'smtp_user'   => $_POST['smtp_user'] ?? '',
+                'smtp_pass'   => $_POST['smtp_pass'] ?? '',
+                'from_email'  => $_POST['from_email'] ?? '',
+                'from_name'   => $_POST['from_name'] ?? 'Dholera Smart City',
+            ]);
+            if ($smtpAction === 'test') {
+                $testTo = trim((string)($_POST['test_email'] ?? ''));
+                if (!filter_var($testTo, FILTER_VALIDATE_EMAIL)) {
+                    $_SESSION['smtp_flash'] = ['type' => 'error', 'msg' => 'Please enter a valid test recipient email address.'];
+                } else {
+                    $testOtp = (string)random_int(100000, 999999);
+                    $res = sendDholeraEmail(
+                        $testTo,
+                        "Test OTP from Dholera Smart City: {$testOtp}",
+                        "<p>Your test Email OTP is: <strong style=\"font-size:20px;\">{$testOtp}</strong></p><p>Sent via " . (getDholeraMailConfig()['smtp_ready'] ? 'Authenticated SMTP' : 'Server PHP mail()') . ".</p>",
+                        "Your test Email OTP is: {$testOtp}"
+                    );
+                    $_SESSION['smtp_flash'] = !empty($res['ok'])
+                        ? ['type' => 'success', 'msg' => "Test OTP ({$testOtp}) sent to {$testTo} via " . strtoupper($res['method']) . "! Check Inbox/Spam."]
+                        : ['type' => 'error', 'msg' => "Email send failed ({$res['method']}): " . ($res['error'] ?: 'Unknown error')];
+                }
+            } else {
+                $_SESSION['smtp_flash'] = $savedOk
+                    ? ['type' => 'success', 'msg' => 'SMTP Email OTP settings saved successfully!']
+                    : ['type' => 'error', 'msg' => 'Could not write data/mail_config.json (check folder permissions).'];
+            }
+            header('Location: admin.php#smtp-settings');
+            exit;
+        }
+    }
 }
+
+$mailConfig = $isLoggedIn ? getDholeraMailConfig() : [];
 
 // Data Loading for Logged-In Admin
 $leads = [];
@@ -1320,6 +1362,89 @@ $totalLeads = count($leads);
           </table>
         </div>
       <?php endif; ?>
+    </div>
+
+    <!-- Email OTP & SMTP Settings Panel -->
+    <div class="panel-card" id="smtp-settings" style="margin-top: 24px;">
+      <div class="panel-header">
+        <h3 class="panel-title">
+          <i class="fa-solid fa-envelope-circle-check" style="color: #4ade80;"></i>
+          Email OTP &amp; SMTP Delivery Settings
+        </h3>
+        <span class="badge-src <?php echo !empty($mailConfig['smtp_ready']) ? 'src-direct' : 'src-social'; ?>">
+          <?php echo !empty($mailConfig['smtp_ready']) ? 'SMTP Active (' . htmlspecialchars($mailConfig['smtp_host']) . ')' : 'Using PHP mail() Fallback'; ?>
+        </span>
+      </div>
+
+      <?php if (!empty($_SESSION['smtp_flash'])):
+        $sf = $_SESSION['smtp_flash'];
+        $sErr = ($sf['type'] ?? '') === 'error';
+      ?>
+        <div style="background: <?php echo $sErr ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.14)'; ?>; border: 1px solid <?php echo $sErr ? 'rgba(239, 68, 68, 0.4)' : 'rgba(34, 197, 94, 0.4)'; ?>; color: <?php echo $sErr ? '#fca5a5' : '#4ade80'; ?>; padding: 11px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.88rem; font-weight: 600;">
+          <i class="fa-solid fa-<?php echo $sErr ? 'circle-exclamation' : 'circle-check'; ?>"></i>
+          <?php echo htmlspecialchars((string)($sf['msg'] ?? '')); ?>
+        </div>
+        <?php unset($_SESSION['smtp_flash']); ?>
+      <?php endif; ?>
+
+      <p style="font-size: 0.84rem; color: #94a3b8; margin-bottom: 14px;">
+        Agar shared hosting par <code>PHP mail()</code> OTP Gmail par deliver na ho, to yahan Gmail App Password (<code>smtp.gmail.com</code>, Port <code>465</code> SSL ya <code>587</code> TLS) ya apna <code>mail.dholera.top</code> email SMTP save karein.
+      </p>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" class="btn-nav" style="font-size:0.75rem; padding:5px 10px;" onclick="document.getElementById('smtpHost').value='smtp.gmail.com';document.getElementById('smtpPort').value='465';document.getElementById('smtpSecure').value='ssl';">Preset: Gmail SMTP (SSL 465)</button>
+        <button type="button" class="btn-nav" style="font-size:0.75rem; padding:5px 10px;" onclick="document.getElementById('smtpHost').value='mail.dholera.top';document.getElementById('smtpPort').value='465';document.getElementById('smtpSecure').value='ssl';">Preset: mail.dholera.top (SSL 465)</button>
+      </div>
+
+      <form method="POST" action="admin.php#smtp-settings" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px;">
+          <div>
+            <label class="login-label" for="smtpHost">SMTP Host</label>
+            <input type="text" id="smtpHost" name="smtp_host" class="login-input" placeholder="smtp.gmail.com" value="<?php echo htmlspecialchars((string)($mailConfig['smtp_host'] ?? '')); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="smtpPort">SMTP Port</label>
+            <input type="number" id="smtpPort" name="smtp_port" class="login-input" value="<?php echo (int)($mailConfig['smtp_port'] ?? 465); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="smtpSecure">Encryption</label>
+            <select id="smtpSecure" name="smtp_secure" class="login-input">
+              <option value="ssl" <?php echo (($mailConfig['smtp_secure'] ?? '') === 'ssl') ? 'selected' : ''; ?>>SSL (Port 465)</option>
+              <option value="tls" <?php echo (($mailConfig['smtp_secure'] ?? '') === 'tls') ? 'selected' : ''; ?>>TLS / STARTTLS (Port 587)</option>
+              <option value="none" <?php echo (($mailConfig['smtp_secure'] ?? '') === 'none') ? 'selected' : ''; ?>>None</option>
+            </select>
+          </div>
+          <div>
+            <label class="login-label" for="smtpUser">SMTP Username / Email</label>
+            <input type="text" id="smtpUser" name="smtp_user" class="login-input" placeholder="yourname@gmail.com" value="<?php echo htmlspecialchars((string)($mailConfig['smtp_user'] ?? '')); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="smtpPass">SMTP Password / Gmail App Password</label>
+            <input type="password" id="smtpPass" name="smtp_pass" class="login-input" placeholder="<?php echo !empty($mailConfig['smtp_pass']) ? 'Saved (leave blank to keep)' : '16-char App Password'; ?>">
+          </div>
+          <div>
+            <label class="login-label" for="smtpFrom">From Email Address</label>
+            <input type="email" id="smtpFrom" name="from_email" class="login-input" placeholder="leads@dholera.top" value="<?php echo htmlspecialchars((string)($mailConfig['from_email'] ?? '')); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="smtpFromName">Sender Display Name</label>
+            <input type="text" id="smtpFromName" name="from_name" class="login-input" value="<?php echo htmlspecialchars((string)($mailConfig['from_name'] ?? 'Dholera Smart City')); ?>">
+          </div>
+          <div>
+            <label class="login-label" for="smtpTestEmail">Test Recipient Email</label>
+            <input type="email" id="smtpTestEmail" name="test_email" class="login-input" placeholder="pyugesh66@gmail.com">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" name="smtp_action" value="save" class="btn-nav" style="background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #0f172a; font-weight: 800; padding: 9px 18px;">
+            <i class="fa-solid fa-floppy-disk"></i> Save SMTP Settings
+          </button>
+          <button type="submit" name="smtp_action" value="test" class="btn-nav" style="background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.45); color: #4ade80; font-weight: 700; padding: 9px 18px;">
+            <i class="fa-solid fa-paper-plane"></i> Save &amp; Send Test OTP Email
+          </button>
+        </div>
+      </form>
     </div>
   </main>
   <script>
