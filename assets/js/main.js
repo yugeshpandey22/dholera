@@ -1581,7 +1581,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 10. Hero Carousel Smooth Auto-Rotation & Touch Swipe
+  // 10. Hero Banner Price Counters (Animates ONLY the price digits 0 -> target)
+  const priceCounters = document.querySelectorAll('.price-counter-num[data-price-target]');
+  if (priceCounters.length > 0) {
+    const animatePriceEl = (el) => {
+      const target = parseInt(el.getAttribute('data-price-target'), 10);
+      if (!target || target <= 0 || el.dataset.counted === '1') return;
+      el.dataset.counted = '1';
+
+      const duration = 1350;
+      const startTime = performance.now();
+      const step = (now) => {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = current.toLocaleString('en-IN');
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target.toLocaleString('en-IN');
+        }
+      };
+      el.textContent = '0';
+      requestAnimationFrame(step);
+    };
+
+    priceCounters.forEach(animatePriceEl);
+  }
+
+  // 11. Hero Carousel Smooth Auto-Rotation & Touch Swipe
   const heroCarouselEl = document.getElementById('heroCarousel');
   if (heroCarouselEl && typeof bootstrap !== 'undefined' && bootstrap.Carousel) {
     const heroCarousel = bootstrap.Carousel.getOrCreateInstance(heroCarouselEl, {

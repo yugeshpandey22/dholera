@@ -1302,6 +1302,36 @@ ul {
   }
 }
 
+/* Baked Banner Price Counter Slots (aligns directly over ₹12,450 & ₹8,950 on banner3.webp) */
+.hb-baked-price-counter {
+  position: absolute;
+  top: 56.2%;
+  height: 11.2%;
+  background: #f5fbfe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  z-index: 6;
+  pointer-events: none;
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: clamp(0.52rem, 2.38vw, 2.55rem);
+  line-height: 1;
+  color: #c81e1e;
+  letter-spacing: -0.02em;
+}
+
+.hb-baked-res {
+  left: 6.2%;
+  width: 14.9%;
+}
+
+.hb-baked-ind {
+  left: 28.4%;
+  width: 13.4%;
+}
+
 /* Dual Interactive CTA Pill Buttons aligned flush under Residential & Industrial Cards */
 .hero-banner-cta-bar {
   position: absolute;

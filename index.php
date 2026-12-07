@@ -309,6 +309,10 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <p class="hb-subtext"><?php echo htmlspecialchars($HERO_BANNER['subtitle']); ?></p>
 
+        <?php
+          $resPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['res_price'] ?? '12450'));
+          $indPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['ind_price'] ?? '8950'));
+        ?>
         <div class="hb-price-cards-grid">
           <div class="hb-price-card">
             <div class="hb-pc-head">
@@ -316,7 +320,7 @@ require_once __DIR__ . '/includes/header.php';
               <span class="hb-pc-title">Residential Plots</span>
             </div>
             <div class="hb-pc-label">Starting from</div>
-            <div class="hb-pc-price"><?php echo htmlspecialchars($HERO_BANNER['res_price']); ?></div>
+            <div class="hb-pc-price">₹<span class="price-counter-num" data-price-target="<?php echo $resPriceDigits > 0 ? $resPriceDigits : 12450; ?>"><?php echo number_format($resPriceDigits > 0 ? $resPriceDigits : 12450); ?></span></div>
             <div class="hb-pc-unit">Per Sq. Yard</div>
           </div>
 
@@ -326,7 +330,7 @@ require_once __DIR__ . '/includes/header.php';
               <span class="hb-pc-title">Industrial Plots</span>
             </div>
             <div class="hb-pc-label">Starting from</div>
-            <div class="hb-pc-price"><?php echo htmlspecialchars($HERO_BANNER['ind_price']); ?></div>
+            <div class="hb-pc-price">₹<span class="price-counter-num" data-price-target="<?php echo $indPriceDigits > 0 ? $indPriceDigits : 8950; ?>"><?php echo number_format($indPriceDigits > 0 ? $indPriceDigits : 8950); ?></span></div>
             <div class="hb-pc-unit">Per Sq. Yard</div>
           </div>
         </div>
@@ -346,7 +350,21 @@ require_once __DIR__ . '/includes/header.php';
         </div>
         <?php endif; ?>
       </div>
-      <?php elseif (!empty($HERO_BANNER['show_cta'])): ?>
+      <?php else: ?>
+        <?php if (empty($HERO_BANNER['is_custom'])): ?>
+          <?php
+            $resPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['res_price'] ?? '12450'));
+            $indPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['ind_price'] ?? '8950'));
+          ?>
+          <!-- Animated Price Counters directly over the price numbers on default banner3.webp -->
+          <div class="hb-baked-price-counter hb-baked-res" aria-label="Residential Plots Starting from ₹12,450 Per Sq. Yard">
+            <span>₹<span class="price-counter-num" data-price-target="<?php echo $resPriceDigits > 0 ? $resPriceDigits : 12450; ?>"><?php echo number_format($resPriceDigits > 0 ? $resPriceDigits : 12450); ?></span></span>
+          </div>
+          <div class="hb-baked-price-counter hb-baked-ind" aria-label="Industrial Plots Starting from ₹8,950 Per Sq. Yard">
+            <span>₹<span class="price-counter-num" data-price-target="<?php echo $indPriceDigits > 0 ? $indPriceDigits : 8950; ?>"><?php echo number_format($indPriceDigits > 0 ? $indPriceDigits : 8950); ?></span></span>
+          </div>
+        <?php endif; ?>
+        <?php if (!empty($HERO_BANNER['show_cta'])): ?>
       <!-- Interactive CTA Pill Buttons Under Residential & Industrial Cards (Default banner3.webp) -->
       <div class="hero-banner-cta-bar">
         <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
@@ -360,6 +378,7 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
         </a>
       </div>
+        <?php endif; ?>
       <?php endif; ?>
 
       <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
