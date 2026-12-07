@@ -1397,7 +1397,7 @@ ul {
     top: auto;
     width: 100%;
     padding: 12px 16px 2px;
-    background: #080f1e;
+    background: transparent;
     gap: 10px;
   }
   .hb-cta-btn {
@@ -1406,6 +1406,7 @@ ul {
     padding: 10px 8px;
     gap: 6px;
     border-width: 1.5px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
   }
 }
 
@@ -1475,10 +1476,15 @@ ul {
 }
 
 @media (max-width: 991px) {
+  .hero-banner-section,
+  .hero-banner-wrapper {
+    background: linear-gradient(180deg, #f1f6ff 0%, #ffffff 100%);
+  }
+
   .hero-banner-form-overlay {
     position: relative;
-    background: #080f1e;
-    padding: 12px 16px 28px;
+    background: transparent;
+    padding: 12px 16px 22px;
     line-height: normal;
     display: flex;
     justify-content: center;
@@ -1490,7 +1496,8 @@ ul {
     background: #ffffff;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 34px rgba(15, 23, 42, 0.14);
   }
 }
 
