@@ -36,7 +36,7 @@ if (!function_exists('getHeroBannerConfig')) {
         $version    = (string)($saved['version'] ?? '3.3');
         $isCustom   = ($desktopRel !== '' && is_file($rootDir . '/' . $desktopRel));
         $showCta    = array_key_exists('show_cta', $saved) ? (bool)$saved['show_cta'] : true;
-        $showText   = array_key_exists('show_text_overlay', $saved) ? (bool)$saved['show_text_overlay'] : $isCustom;
+        $showText   = false;
         $altText    = trim((string)($saved['alt'] ?? 'Invest in Dholera Smart City – Residential & Industrial Plots'));
 
         if (!$isCustom) {
@@ -205,7 +205,7 @@ if (!function_exists('handleHeroBannerUpload')) {
             'height'            => $origHeight,
             'version'           => $stamp,
             'show_cta'          => $showCta,
-            'show_text_overlay' => array_key_exists('show_text_overlay', $overlayOpts) ? (bool)$overlayOpts['show_text_overlay'] : true,
+            'show_text_overlay' => !empty($overlayOpts['show_text_overlay']),
             'title_line1'       => trim((string)($overlayOpts['title_line1'] ?? '')) ?: 'Invest in Dholera Smart City –',
             'title_line2'       => trim((string)($overlayOpts['title_line2'] ?? '')) ?: 'Residential & Industrial Plots',
             'subtitle'          => trim((string)($overlayOpts['subtitle'] ?? '')) ?: 'Explore strategically located residential and industrial plots with project details, transparent pricing and site visit assistance.',

@@ -300,7 +300,7 @@ require_once __DIR__ . '/includes/header.php';
           style="aspect-ratio: <?php echo htmlspecialchars($HERO_BANNER['aspect_ratio']); ?>;">
       </picture>
 
-      <?php if (!empty($HERO_BANNER['show_text_overlay'])): ?>
+        <?php if (false && !empty($HERO_BANNER['show_text_overlay'])): ?>
         <!-- Dynamic HTML Hero Text + Price Cards + CTA Pills Overlay (for custom uploaded banners) -->
         <div class="hero-banner-left-scrim"></div>
         <div class="hero-banner-text-overlay">
