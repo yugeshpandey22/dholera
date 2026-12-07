@@ -284,7 +284,8 @@ require_once __DIR__ . '/includes/header.php';
     <h1 class="visually-hidden">Dholera Smart City Plots - Buy Residential &amp; Industrial Plots for Sale in Dholera SIR | High-ROI Dholera Land &amp; Property Investment</h1>
 
     <div class="hero-banner-wrapper">
-      <!-- Dynamic Admin-Managed Hero Banner (Auto-detects Uploaded Dimensions & Aspect Ratio) -->
+      <div class="hero-banner-media-stage">
+        <!-- Dynamic Admin-Managed Hero Banner (Auto-detects Uploaded Dimensions & Aspect Ratio) -->
       <picture>
         <source media="(max-width: 768px)" srcset="<?php echo htmlspecialchars($HERO_BANNER['mobile_url']); ?>" type="<?php echo htmlspecialchars($HERO_BANNER['mobile_mime']); ?>">
         <source srcset="<?php echo htmlspecialchars($HERO_BANNER['desktop_url']); ?>" type="<?php echo htmlspecialchars($HERO_BANNER['desktop_mime']); ?>">
@@ -300,61 +301,61 @@ require_once __DIR__ . '/includes/header.php';
       </picture>
 
       <?php if (!empty($HERO_BANNER['show_text_overlay'])): ?>
-      <!-- Dynamic HTML Hero Text + Price Cards + CTA Pills Overlay (for custom uploaded banners) -->
-      <div class="hero-banner-left-scrim"></div>
-      <div class="hero-banner-text-overlay">
-        <div class="hb-headline">
-          <span class="hb-headline-white"><?php echo htmlspecialchars($HERO_BANNER['title_line1']); ?></span>
-          <span class="hb-headline-gold"><?php echo htmlspecialchars($HERO_BANNER['title_line2']); ?></span>
-        </div>
-        <p class="hb-subtext"><?php echo htmlspecialchars($HERO_BANNER['subtitle']); ?></p>
+        <!-- Dynamic HTML Hero Text + Price Cards + CTA Pills Overlay (for custom uploaded banners) -->
+        <div class="hero-banner-left-scrim"></div>
+        <div class="hero-banner-text-overlay">
+          <div class="hb-headline">
+            <span class="hb-headline-white"><?php echo htmlspecialchars($HERO_BANNER['title_line1']); ?></span>
+            <span class="hb-headline-gold"><?php echo htmlspecialchars($HERO_BANNER['title_line2']); ?></span>
+          </div>
+          <p class="hb-subtext"><?php echo htmlspecialchars($HERO_BANNER['subtitle']); ?></p>
 
-        <?php
+          <?php
           $resPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['res_price'] ?? '12450'));
           $indPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['ind_price'] ?? '8950'));
-        ?>
-        <div class="hb-price-cards-grid">
-          <div class="hb-price-card">
-            <div class="hb-pc-head">
-              <span class="hb-pc-icon"><i class="fa-solid fa-house-chimney"></i></span>
-              <span class="hb-pc-title">Residential Plots</span>
+          ?>
+          <div class="hb-price-cards-grid">
+            <div class="hb-price-card">
+              <div class="hb-pc-head">
+                <span class="hb-pc-icon"><i class="fa-solid fa-house-chimney"></i></span>
+                <span class="hb-pc-title">Residential Plots</span>
+              </div>
+              <div class="hb-pc-label">Starting from</div>
+              <div class="hb-pc-price">₹<span class="price-counter-num" data-price-target="<?php echo $resPriceDigits > 0 ? $resPriceDigits : 12450; ?>"><?php echo number_format($resPriceDigits > 0 ? $resPriceDigits : 12450); ?></span></div>
+              <div class="hb-pc-unit">Per Sq. Yard</div>
             </div>
-            <div class="hb-pc-label">Starting from</div>
-            <div class="hb-pc-price">₹<span class="price-counter-num" data-price-target="<?php echo $resPriceDigits > 0 ? $resPriceDigits : 12450; ?>"><?php echo number_format($resPriceDigits > 0 ? $resPriceDigits : 12450); ?></span></div>
-            <div class="hb-pc-unit">Per Sq. Yard</div>
+
+            <div class="hb-price-card">
+              <div class="hb-pc-head">
+                <span class="hb-pc-icon"><i class="fa-solid fa-industry"></i></span>
+                <span class="hb-pc-title">Industrial Plots</span>
+              </div>
+              <div class="hb-pc-label">Starting from</div>
+              <div class="hb-pc-price">₹<span class="price-counter-num" data-price-target="<?php echo $indPriceDigits > 0 ? $indPriceDigits : 8950; ?>"><?php echo number_format($indPriceDigits > 0 ? $indPriceDigits : 8950); ?></span></div>
+              <div class="hb-pc-unit">Per Sq. Yard</div>
+            </div>
           </div>
 
-          <div class="hb-price-card">
-            <div class="hb-pc-head">
-              <span class="hb-pc-icon"><i class="fa-solid fa-industry"></i></span>
-              <span class="hb-pc-title">Industrial Plots</span>
+          <?php if (!empty($HERO_BANNER['show_cta'])): ?>
+            <div class="hero-banner-cta-bar hb-cta-inline">
+              <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
+                <i class="fa-regular fa-file-lines"></i>
+                <span>Get Latest Price</span>
+                <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+              </a>
+              <a href="#contact" class="hb-cta-btn hb-cta-navy">
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Book a Site Visit</span>
+                <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+              </a>
             </div>
-            <div class="hb-pc-label">Starting from</div>
-            <div class="hb-pc-price">₹<span class="price-counter-num" data-price-target="<?php echo $indPriceDigits > 0 ? $indPriceDigits : 8950; ?>"><?php echo number_format($indPriceDigits > 0 ? $indPriceDigits : 8950); ?></span></div>
-            <div class="hb-pc-unit">Per Sq. Yard</div>
-          </div>
+          <?php endif; ?>
         </div>
-
-        <?php if (!empty($HERO_BANNER['show_cta'])): ?>
-        <div class="hero-banner-cta-bar hb-cta-inline">
-          <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
-            <i class="fa-regular fa-file-lines"></i>
-            <span>Get Latest Price</span>
-            <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
-          </a>
-          <a href="#contact" class="hb-cta-btn hb-cta-navy">
-            <i class="fa-solid fa-location-dot"></i>
-            <span>Book a Site Visit</span>
-            <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
-          </a>
-        </div>
-        <?php endif; ?>
-      </div>
       <?php else: ?>
         <?php if (empty($HERO_BANNER['is_custom'])): ?>
           <?php
-            $resPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['res_price'] ?? '12450'));
-            $indPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['ind_price'] ?? '8950'));
+          $resPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['res_price'] ?? '12450'));
+          $indPriceDigits = (int)preg_replace('/\D/', '', (string)($HERO_BANNER['ind_price'] ?? '8950'));
           ?>
           <!-- Animated Price Counters directly over the price numbers on default banner3.webp -->
           <div class="hb-baked-price-counter hb-baked-res" aria-label="Residential Plots Starting from ₹12,450 Per Sq. Yard">
@@ -365,21 +366,22 @@ require_once __DIR__ . '/includes/header.php';
           </div>
         <?php endif; ?>
         <?php if (!empty($HERO_BANNER['show_cta'])): ?>
-      <!-- Interactive CTA Pill Buttons Under Residential & Industrial Cards (Default banner3.webp) -->
-      <div class="hero-banner-cta-bar">
-        <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
-          <i class="fa-regular fa-file-lines"></i>
-          <span>Get Latest Price</span>
-          <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
-        </a>
-        <a href="#contact" class="hb-cta-btn hb-cta-navy">
-          <i class="fa-solid fa-location-dot"></i>
-          <span>Book a Site Visit</span>
-          <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
-        </a>
-      </div>
+          <!-- Interactive CTA Pill Buttons Under Residential & Industrial Cards (Default banner3.webp) -->
+          <div class="hero-banner-cta-bar">
+            <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
+              <i class="fa-regular fa-file-lines"></i>
+              <span>Get Latest Price</span>
+              <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+            </a>
+            <a href="#contact" class="hb-cta-btn hb-cta-navy">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Book a Site Visit</span>
+              <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
+            </a>
+          </div>
         <?php endif; ?>
       <?php endif; ?>
+      </div>
 
       <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
       <div class="hero-banner-form-overlay">
@@ -489,23 +491,23 @@ require_once __DIR__ . '/includes/header.php';
          3B. VALUE ASSURANCE STRIP & WHY INVEST IN DHOLERA SMART CITY
          ====================================================================== -->
   <?php
-    $heroAssuranceItems = [
-      ['icon' => 'fa-solid fa-arrow-trend-up', 'accent' => 'accent-orange', 'line1' => 'High Growth', 'line2' => 'Investment Destination'],
-      ['icon' => 'fa-solid fa-road', 'accent' => 'accent-navy', 'line1' => 'World-Class', 'line2' => 'Infrastructure'],
-      ['icon' => 'fa-solid fa-city', 'accent' => 'accent-navy', 'line1' => 'Residential &', 'line2' => 'Industrial Zones'],
-      ['icon' => 'fa-solid fa-landmark', 'accent' => 'accent-navy', 'line1' => 'Government', 'line2' => 'Backed Project'],
-      ['icon' => 'fa-solid fa-handshake', 'accent' => 'accent-navy', 'line1' => 'Site Visit', 'line2' => 'Assistance'],
-      ['icon' => 'fa-solid fa-shield-halved', 'accent' => 'accent-navy', 'line1' => 'Transparent', 'line2' => '& Secure Buying'],
-    ];
+  $heroAssuranceItems = [
+    ['icon' => 'fa-solid fa-arrow-trend-up', 'accent' => 'accent-orange', 'line1' => 'High Growth', 'line2' => 'Investment Destination'],
+    ['icon' => 'fa-solid fa-road', 'accent' => 'accent-navy', 'line1' => 'World-Class', 'line2' => 'Infrastructure'],
+    ['icon' => 'fa-solid fa-city', 'accent' => 'accent-navy', 'line1' => 'Residential &', 'line2' => 'Industrial Zones'],
+    ['icon' => 'fa-solid fa-landmark', 'accent' => 'accent-navy', 'line1' => 'Government', 'line2' => 'Backed Project'],
+    ['icon' => 'fa-solid fa-handshake', 'accent' => 'accent-navy', 'line1' => 'Site Visit', 'line2' => 'Assistance'],
+    ['icon' => 'fa-solid fa-shield-halved', 'accent' => 'accent-navy', 'line1' => 'Transparent', 'line2' => '& Secure Buying'],
+  ];
 
-    $whyInvestItems = [
-      ['icon' => 'fa-solid fa-microchip', 'tone' => 'tone-orange', 'title' => 'Tata Semiconductor Plant', 'sub' => '(Nearby)'],
-      ['icon' => 'fa-solid fa-plane-up', 'tone' => 'tone-amber', 'title' => 'International Airport', 'sub' => '(Planned)'],
-      ['icon' => 'fa-solid fa-road', 'tone' => 'tone-gold', 'title' => 'Ahmedabad–Dholera Expressway', 'sub' => ''],
-      ['icon' => 'fa-solid fa-train-subway', 'tone' => 'tone-orange', 'title' => 'Dholera Metro Connectivity', 'sub' => '(Planned)'],
-      ['icon' => 'fa-solid fa-building', 'tone' => 'tone-amber', 'title' => 'Smart & Sustainable Infrastructure', 'sub' => ''],
-      ['icon' => 'fa-solid fa-leaf', 'tone' => 'tone-green', 'title' => 'High Appreciation & Long-Term Growth', 'sub' => ''],
-    ];
+  $whyInvestItems = [
+    ['icon' => 'fa-solid fa-microchip', 'tone' => 'tone-orange', 'title' => 'Tata Semiconductor Plant', 'sub' => '(Nearby)'],
+    ['icon' => 'fa-solid fa-plane-up', 'tone' => 'tone-amber', 'title' => 'International Airport', 'sub' => '(Planned)'],
+    ['icon' => 'fa-solid fa-road', 'tone' => 'tone-gold', 'title' => 'Ahmedabad–Dholera Expressway', 'sub' => ''],
+    ['icon' => 'fa-solid fa-train-subway', 'tone' => 'tone-orange', 'title' => 'Dholera Metro Connectivity', 'sub' => '(Planned)'],
+    ['icon' => 'fa-solid fa-building', 'tone' => 'tone-amber', 'title' => 'Smart & Sustainable Infrastructure', 'sub' => ''],
+    ['icon' => 'fa-solid fa-leaf', 'tone' => 'tone-green', 'title' => 'High Appreciation & Long-Term Growth', 'sub' => ''],
+  ];
   ?>
   <section class="dholera-value-section">
     <div class="container">
@@ -1522,7 +1524,7 @@ require_once __DIR__ . '/includes/header.php';
           $isExtUrl  = preg_match('#^https?://#i', $gUrl) && strpos($gUrl, $LIVE_DOMAIN) === false;
         ?>
           <article class="gallery-update-card">
-            <a href="<?php echo htmlspecialchars($gUrl); ?>"<?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="guc-img-link" aria-label="<?php echo htmlspecialchars($gTitle); ?>">
+            <a href="<?php echo htmlspecialchars($gUrl); ?>" <?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="guc-img-link" aria-label="<?php echo htmlspecialchars($gTitle); ?>">
               <?php if ($gFallback !== '' && str_ends_with(strtolower(explode('?', $gImg)[0]), '.webp')): ?>
                 <picture class="guc-picture">
                   <source srcset="<?php echo htmlspecialchars($gImg); ?>" type="image/webp">
@@ -1535,10 +1537,10 @@ require_once __DIR__ . '/includes/header.php';
 
             <div class="guc-body">
               <h3 class="guc-title">
-                <a href="<?php echo htmlspecialchars($gUrl); ?>"<?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo htmlspecialchars($gTitle); ?></a>
+                <a href="<?php echo htmlspecialchars($gUrl); ?>" <?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?>><?php echo htmlspecialchars($gTitle); ?></a>
               </h3>
               <div class="guc-footer">
-                <a href="<?php echo htmlspecialchars($gUrl); ?>"<?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="btn-read-more">
+                <a href="<?php echo htmlspecialchars($gUrl); ?>" <?php echo $isExtUrl ? ' target="_blank" rel="noopener noreferrer"' : ''; ?> class="btn-read-more">
                   Read More
                 </a>
               </div>
