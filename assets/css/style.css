@@ -1135,27 +1135,29 @@ ul {
   aspect-ratio: 1902 / 552;
 }
 
-/* Dual Interactive CTA Pill Buttons below Residential & Industrial Cards */
+/* Dual Interactive CTA Pill Buttons aligned flush under Residential & Industrial Cards */
 .hero-banner-cta-bar {
   position: absolute;
-  left: 5.0%;
-  top: 83.2%;
-  width: 38.2%;
+  left: 3.73%;
+  top: 81.2%;
+  width: 40.70%;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3.6%;
+  gap: 2.33%;
   z-index: 8;
   line-height: 1;
 }
 
 .hb-cta-btn {
+  box-sizing: border-box;
+  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4vw;
-  padding: 0.56vw 0.65vw;
+  gap: 0.45vw;
+  padding: 0.62vw 0.7vw;
   border-radius: 50px;
-  font-size: clamp(0.56rem, 0.98vw, 0.98rem);
+  font-size: clamp(0.56rem, 1.02vw, 1.02rem);
   font-weight: 800;
   letter-spacing: 0.01em;
   color: #ffffff !important;
@@ -1187,15 +1189,15 @@ ul {
 
 @media (max-width: 767px) {
   .hero-banner-cta-bar {
-    left: 4.8%;
-    top: 82.0%;
-    width: 38.6%;
-    gap: 5px;
+    left: 3.73%;
+    top: 80.5%;
+    width: 40.70%;
+    gap: 2.33%;
   }
   .hb-cta-btn {
     font-size: 0.54rem;
     font-weight: 800;
-    padding: 3.5px 5px;
+    padding: 3.5px 4px;
     gap: 3px;
     border-width: 1.5px;
   }
