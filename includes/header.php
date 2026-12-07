@@ -58,8 +58,18 @@ $SHOW_TOPBAR      = $SHOW_TOPBAR ?? true;
   <link rel="alternate icon" type="image/jpeg" href="assets/images/dholera-logo.jpg">
 
   <!-- Preload Hero Banner for Instant Paint (Zero Black Flash) -->
-  <link rel="preload" as="image" href="assets/images/banner3.webp?v=3.3" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/images/banner3-mobile.webp?v=3.3" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
+  <?php
+    if (!isset($HERO_BANNER) && file_exists(__DIR__ . '/banner_helper.php')) {
+      require_once __DIR__ . '/banner_helper.php';
+      $HERO_BANNER = getHeroBannerConfig();
+    }
+    $preloadDesktop = $HERO_BANNER['desktop_url'] ?? 'assets/images/banner3.webp?v=3.3';
+    $preloadMobile  = $HERO_BANNER['mobile_url'] ?? 'assets/images/banner3-mobile.webp?v=3.3';
+    $preloadDType   = $HERO_BANNER['desktop_mime'] ?? 'image/webp';
+    $preloadMType   = $HERO_BANNER['mobile_mime'] ?? 'image/webp';
+  ?>
+  <link rel="preload" as="image" href="<?php echo htmlspecialchars($preloadDesktop); ?>" type="<?php echo htmlspecialchars($preloadDType); ?>" media="(min-width: 769px)" fetchpriority="high">
+  <link rel="preload" as="image" href="<?php echo htmlspecialchars($preloadMobile); ?>" type="<?php echo htmlspecialchars($preloadMType); ?>" media="(max-width: 768px)" fetchpriority="high">
 
   <!-- Google Fonts & FontAwesome -->
   <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -24,6 +24,7 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/minecrm_helper.php';
 require_once __DIR__ . '/includes/gallery_helper.php';
 require_once __DIR__ . '/includes/mailer.php';
+require_once __DIR__ . '/includes/banner_helper.php';
 
 $adminUser     = trim((string)($ADMIN_USERNAME ?? ''));
 $adminPass     = trim((string)($ADMIN_PASSWORD ?? ''));
@@ -435,9 +436,42 @@ if ($isLoggedIn) {
             exit;
         }
     }
+
+    // Hero Banner Upload / Reset / Settings Handler
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['banner_action'])) {
+        $bAction = (string)$_POST['banner_action'];
+        if ($bAction === 'upload') {
+            $showCta = !empty($_POST['show_cta']);
+            $altText = trim((string)($_POST['banner_alt'] ?? ''));
+            $upRes = handleHeroBannerUpload($_FILES['hero_banner_file'] ?? [], $showCta, $altText);
+            $_SESSION['banner_flash'] = !empty($upRes['ok'])
+                ? ['type' => 'success', 'msg' => 'New hero banner uploaded & live! Size auto-detected automatically.']
+                : ['type' => 'error', 'msg' => (string)($upRes['error'] ?? 'Banner upload failed.')];
+        } elseif ($bAction === 'update_opts') {
+            $cur = getHeroBannerConfig();
+            $cfgPath = getHeroBannerConfigPath();
+            $saved = is_file($cfgPath) ? (@json_decode((string)@file_get_contents($cfgPath), true) ?: []) : [];
+            $saved['desktop']    = $cur['desktop'];
+            $saved['mobile']     = $cur['mobile'];
+            $saved['width']      = $cur['width'];
+            $saved['height']     = $cur['height'];
+            $saved['version']    = date('YmdHis');
+            $saved['show_cta']   = !empty($_POST['show_cta']);
+            $saved['alt']        = trim((string)($_POST['banner_alt'] ?? $cur['alt'])) ?: $cur['alt'];
+            $saved['updated_at'] = date('d-M-Y h:i A');
+            saveHeroBannerConfig($saved);
+            $_SESSION['banner_flash'] = ['type' => 'success', 'msg' => 'Banner display options updated!'];
+        } elseif ($bAction === 'reset') {
+            resetHeroBannerToDefault();
+            $_SESSION['banner_flash'] = ['type' => 'success', 'msg' => 'Hero banner reset to default banner3.webp (1902×552).'];
+        }
+        header('Location: admin.php#hero-banner-manager');
+        exit;
+    }
 }
 
 $mailConfig = $isLoggedIn ? getDholeraMailConfig() : [];
+$heroBannerCfg = $isLoggedIn ? getHeroBannerConfig() : [];
 
 // Data Loading for Logged-In Admin
 $leads = [];
@@ -1443,6 +1477,73 @@ $totalLeads = count($leads);
           <button type="submit" name="smtp_action" value="test" class="btn-nav" style="background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.45); color: #4ade80; font-weight: 700; padding: 9px 18px;">
             <i class="fa-solid fa-paper-plane"></i> Save &amp; Send Test OTP Email
           </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Hero Banner Manager Panel -->
+    <div class="panel-card" id="hero-banner-manager" style="margin-top: 24px;">
+      <div class="panel-header">
+        <h3 class="panel-title">
+          <i class="fa-solid fa-panorama" style="color: #38bdf8;"></i>
+          Website Hero Banner Manager (Auto Size)
+        </h3>
+        <span class="badge-src src-direct">
+          Active Size: <?php echo (int)($heroBannerCfg['width'] ?? 1902); ?> &times; <?php echo (int)($heroBannerCfg['height'] ?? 552); ?> px
+          (<?php echo !empty($heroBannerCfg['is_custom']) ? 'Custom Uploaded' : 'Default banner3.webp'; ?>)
+        </span>
+      </div>
+
+      <?php if (!empty($_SESSION['banner_flash'])):
+        $bf = $_SESSION['banner_flash'];
+        $bErr = ($bf['type'] ?? '') === 'error';
+      ?>
+        <div style="background: <?php echo $bErr ? 'rgba(239, 68, 68, 0.14)' : 'rgba(34, 197, 94, 0.14)'; ?>; border: 1px solid <?php echo $bErr ? 'rgba(239, 68, 68, 0.4)' : 'rgba(34, 197, 94, 0.4)'; ?>; color: <?php echo $bErr ? '#fca5a5' : '#4ade80'; ?>; padding: 11px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 0.88rem; font-weight: 600;">
+          <i class="fa-solid fa-<?php echo $bErr ? 'circle-exclamation' : 'circle-check'; ?>"></i>
+          <?php echo htmlspecialchars((string)($bf['msg'] ?? '')); ?>
+        </div>
+        <?php unset($_SESSION['banner_flash']); ?>
+      <?php endif; ?>
+
+      <div style="margin-bottom: 16px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
+        <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px; font-weight: 600;">
+          Current Live Hero Banner Preview (automatically renders at natural ratio without stretching):
+        </div>
+        <img src="<?php echo htmlspecialchars((string)($heroBannerCfg['desktop_url'] ?? 'assets/images/banner3.webp')); ?>"
+             alt="Current Hero Banner"
+             style="width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); background: #071936;">
+      </div>
+
+      <form method="POST" action="admin.php#hero-banner-manager" enctype="multipart/form-data" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 14px;">
+          <div>
+            <label class="login-label" for="heroBannerFile">Upload New Hero Banner (JPG, PNG, or WebP)</label>
+            <input type="file" id="heroBannerFile" name="hero_banner_file" accept="image/jpeg,image/png,image/webp" class="login-input" style="padding: 8px;">
+            <small style="color:#94a3b8; font-size:0.75rem;">Jo bhi size upload karenge, website automatic uska exact aspect ratio le legi.</small>
+          </div>
+          <div>
+            <label class="login-label" for="heroBannerAlt">Banner Alt / Title Text (SEO)</label>
+            <input type="text" id="heroBannerAlt" name="banner_alt" class="login-input" value="<?php echo htmlspecialchars((string)($heroBannerCfg['alt'] ?? 'Invest in Dholera Smart City – Residential & Industrial Plots')); ?>">
+          </div>
+        </div>
+
+        <label style="display: inline-flex; align-items: center; gap: 8px; color: #e2e8f0; font-size: 0.85rem; margin-bottom: 14px; cursor: pointer;">
+          <input type="checkbox" name="show_cta" value="1" <?php echo !empty($heroBannerCfg['show_cta']) ? 'checked' : ''; ?>>
+          Show &ldquo;Get Latest Price&rdquo; &amp; &ldquo;Book a Site Visit&rdquo; CTA buttons overlay on banner
+        </label>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" name="banner_action" value="upload" class="btn-nav" style="background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; font-weight: 800; padding: 9px 18px;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload &amp; Activate New Banner
+          </button>
+          <button type="submit" name="banner_action" value="update_opts" class="btn-nav" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; font-weight: 700; padding: 9px 16px;">
+            <i class="fa-solid fa-sliders"></i> Save Options Only
+          </button>
+          <?php if (!empty($heroBannerCfg['is_custom'])): ?>
+            <button type="submit" name="banner_action" value="reset" class="btn-nav" style="background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; font-weight: 700; padding: 9px 16px;">
+              <i class="fa-solid fa-rotate-left"></i> Reset to Default Banner
+            </button>
+          <?php endif; ?>
         </div>
       </form>
     </div>

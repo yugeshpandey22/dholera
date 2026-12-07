@@ -1126,13 +1126,12 @@ ul {
   line-height: 0;
 }
 
-/* Single main banner image - Exact 1902 x 552 Crisp WebP */
+/* Single main banner image - Automatically takes natural dimensions & aspect ratio */
 .hero-banner-main-img {
   width: 100%;
   height: auto;
   display: block;
   object-fit: contain;
-  aspect-ratio: 1902 / 552;
 }
 
 /* Dual Interactive CTA Pill Buttons aligned flush under Residential & Industrial Cards */

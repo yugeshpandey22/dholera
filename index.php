@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/gallery_helper.php';
+require_once __DIR__ . '/includes/banner_helper.php';
+$HERO_BANNER = getHeroBannerConfig();
 
 // Clean URL Route Handler (e.g. /smartcity/about, /smartcity/plots, /smartcity/why-invest)
 $routeParam = trim($_GET['route'] ?? '', '/');
@@ -282,20 +284,22 @@ require_once __DIR__ . '/includes/header.php';
     <h1 class="visually-hidden">Dholera Smart City Plots - Buy Residential &amp; Industrial Plots for Sale in Dholera SIR | High-ROI Dholera Land &amp; Property Investment</h1>
 
     <div class="hero-banner-wrapper">
-      <!-- Fast-Loading High-Performance Hero Banner (Exact 1902x552 WebP) -->
+      <!-- Dynamic Admin-Managed Hero Banner (Auto-detects Uploaded Dimensions & Aspect Ratio) -->
       <picture>
-        <source media="(max-width: 768px)" srcset="assets/images/banner3-mobile.webp?v=3.3" type="image/webp">
-        <source srcset="assets/images/banner3.webp?v=3.3" type="image/webp">
-        <img src="assets/images/banner3.webp?v=3.3"
-          alt="Invest in Dholera Smart City – Residential &amp; Industrial Plots"
+        <source media="(max-width: 768px)" srcset="<?php echo htmlspecialchars($HERO_BANNER['mobile_url']); ?>" type="<?php echo htmlspecialchars($HERO_BANNER['mobile_mime']); ?>">
+        <source srcset="<?php echo htmlspecialchars($HERO_BANNER['desktop_url']); ?>" type="<?php echo htmlspecialchars($HERO_BANNER['desktop_mime']); ?>">
+        <img src="<?php echo htmlspecialchars($HERO_BANNER['desktop_url']); ?>"
+          alt="<?php echo htmlspecialchars($HERO_BANNER['alt']); ?>"
           class="hero-banner-main-img"
           loading="eager"
           fetchpriority="high"
           decoding="sync"
-          width="1902"
-          height="552">
+          width="<?php echo (int)$HERO_BANNER['width']; ?>"
+          height="<?php echo (int)$HERO_BANNER['height']; ?>"
+          style="aspect-ratio: <?php echo htmlspecialchars($HERO_BANNER['aspect_ratio']); ?>;">
       </picture>
 
+      <?php if (!empty($HERO_BANNER['show_cta'])): ?>
       <!-- Interactive CTA Pill Buttons Under Residential & Industrial Cards -->
       <div class="hero-banner-cta-bar">
         <a href="#pricing" class="hb-cta-btn hb-cta-orange" onclick="var el=document.getElementById('heroName');if(el){setTimeout(function(){el.focus();},250);}return true;">
@@ -309,6 +313,7 @@ require_once __DIR__ . '/includes/header.php';
           <i class="fa-solid fa-arrow-right hb-cta-arrow"></i>
         </a>
       </div>
+      <?php endif; ?>
 
       <!-- Right-Side Form Overlay (Strictly Pinned to the Far Right) -->
       <div class="hero-banner-form-overlay">
