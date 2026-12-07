@@ -311,23 +311,24 @@ require_once __DIR__ . '/includes/header.php';
           <div class="hlc-body">
             <form id="heroLeadForm" data-minecrm-server="1" onsubmit="return handleHeroFormSubmit(event);" novalidate>
               <!-- 1. Customer Name -->
-              <div class="hlc-input-wrap mb-3">
+              <div class="hlc-input-wrap mb-1">
                 <span class="hlc-input-icon"><i class="fa-regular fa-user"></i></span>
                 <input type="text" id="heroName" name="name" class="form-control hlc-input" placeholder="Your Name *" required autocomplete="name">
               </div>
+              <div id="heroNameFeedback" class="field-feedback"></div>
 
               <!-- 2. Mobile Number (+91) -->
               <div class="hlc-input-wrap phone-input-wrap mb-1">
                 <span class="hlc-input-icon"><i class="fa-solid fa-phone"></i></span>
                 <span class="hlc-phone-prefix"><span class="flag-icon">🇮🇳</span> +91</span>
-                <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="Mobile Number *" maxlength="10" inputmode="numeric" required autocomplete="tel">
+                <input type="tel" id="heroPhone" name="phone" class="form-control hlc-input hlc-phone-input" placeholder="10-Digit Mobile Number *" maxlength="10" inputmode="numeric" required autocomplete="tel">
               </div>
-              <div id="heroPhoneFeedback" class="phone-feedback mb-2"></div>
+              <div id="heroPhoneFeedback" class="field-feedback"></div>
 
               <!-- 3. Compulsory Email Address + Send OTP -->
               <div class="hlc-input-wrap hlc-email-otp-wrap mb-1">
                 <span class="hlc-input-icon"><i class="fa-regular fa-envelope"></i></span>
-                <input type="email" id="heroEmail" name="email" class="form-control hlc-input" placeholder="Email Address *" required autocomplete="email">
+                <input type="email" id="heroEmail" name="email" class="form-control hlc-input" placeholder="Email Address (OTP Required) *" required autocomplete="email">
                 <button type="button" id="heroSendOtpBtn" class="hlc-otp-btn">Send OTP</button>
               </div>
               <div id="heroOtpWrap" style="display:none;">
@@ -336,7 +337,7 @@ require_once __DIR__ . '/includes/header.php';
                   <input type="text" id="heroOtp" name="otp" class="form-control hlc-input hlc-otp-input" placeholder="Enter 6-digit Email OTP *" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code">
                 </div>
               </div>
-              <div id="heroOtpFeedback" class="phone-feedback mb-1"></div>
+              <div id="heroOtpFeedback" class="field-feedback"></div>
 
               <!-- 4. Interested In (Two Project Categories: Residential @ ₹12,450 / Industrial @ ₹8,950) -->
               <div class="hlc-input-wrap mb-3">
@@ -349,7 +350,7 @@ require_once __DIR__ . '/includes/header.php';
               </div>
 
               <!-- 4. Investment Budget -->
-              <div class="hlc-input-wrap mb-3">
+              <div class="hlc-input-wrap mb-1">
                 <span class="hlc-input-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
                 <select id="heroBudget" name="budget" class="form-select hlc-select" required>
                   <option value="" disabled selected>Investment Budget *</option>
@@ -359,9 +360,10 @@ require_once __DIR__ . '/includes/header.php';
                   <option value="₹ 1 Crore+">₹ 1 Crore+</option>
                 </select>
               </div>
+              <div id="heroBudgetFeedback" class="field-feedback"></div>
 
               <!-- 5. Source of Enquiry -->
-              <div class="hlc-input-wrap mb-3">
+              <div class="hlc-input-wrap mb-1">
                 <span class="hlc-input-icon"><i class="fa-solid fa-bullhorn"></i></span>
                 <select id="heroSource" name="enquiry_source" class="form-select hlc-select" required>
                   <option value="" disabled selected>Source of Enquiry (Google, Facebook, Instagram, etc.) *</option>
@@ -373,6 +375,9 @@ require_once __DIR__ . '/includes/header.php';
                   <option value="Direct / Other">Direct / Other</option>
                 </select>
               </div>
+              <div id="heroSourceFeedback" class="field-feedback"></div>
+
+              <div id="heroFormBanner" class="form-inline-banner" style="display:none;"></div>
 
               <!-- Primary CTA Button (Golden Pill) -->
               <button type="submit" id="heroSubmitBtn" class="btn btn-hero-submit w-100">
@@ -2022,6 +2027,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="form-group">
                   <label for="dName"><i class="fa-solid fa-user"></i> Full Name <span class="req">*</span></label>
                   <input type="text" id="dName" name="name" class="form-ctrl" placeholder="e.g. Ramesh Patel" required autocomplete="name">
+                  <div class="field-feedback" id="dNameFeedback"></div>
                 </div>
                 <div class="form-group">
                   <label for="dPhone"><i class="fa-solid fa-phone"></i> WhatsApp Mobile (+91) <span class="req">*</span></label>
@@ -2029,7 +2035,7 @@ require_once __DIR__ . '/includes/header.php';
                     <span class="country-prefix">+91</span>
                     <input type="tel" id="dPhone" name="phone" class="form-ctrl phone-ctrl" placeholder="10-digit Number (Starts 6-9)" pattern="[6-9][0-9]{9}" maxlength="10" required autocomplete="tel" title="Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9">
                   </div>
-                  <div class="phone-feedback" id="dPhoneFeedback"></div>
+                  <div class="field-feedback" id="dPhoneFeedback"></div>
                 </div>
               </div>
 
@@ -2041,7 +2047,7 @@ require_once __DIR__ . '/includes/header.php';
                     <input type="email" id="dEmail" name="email" class="form-ctrl contact-email-ctrl" placeholder="name@example.com" required autocomplete="email">
                     <button type="button" id="dSendOtpBtn" class="contact-otp-btn">Send OTP</button>
                   </div>
-                  <div class="phone-feedback" id="dOtpFeedback"></div>
+                  <div class="field-feedback" id="dOtpFeedback"></div>
                 </div>
                 <div class="form-group">
                   <label for="dInterest"><i class="fa-solid fa-city"></i> Plot Category <span class="req">*</span></label>
@@ -2066,6 +2072,8 @@ require_once __DIR__ . '/includes/header.php';
                 <label for="dMessage"><i class="fa-solid fa-comment-dots"></i> Specific Requirement / Questions <span class="opt">(Optional)</span></label>
                 <textarea id="dMessage" name="message" class="form-ctrl textarea-ctrl" rows="3" placeholder="Tell us your preferred plot size (e.g. 150 sq.yd), budget, or when you wish to visit Dholera..."></textarea>
               </div>
+
+              <div class="form-inline-banner" id="dFormBanner" style="display: none;"></div>
 
               <!-- Submit Button -->
               <button type="submit" class="btn btn-gold btn-lg w-100 btn-submit-contact" id="dSubmitBtn">
