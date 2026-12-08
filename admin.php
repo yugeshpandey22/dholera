@@ -42,7 +42,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'auto_logout') {
 if (isset($_GET['action']) && $_GET['action'] === 'logout') {
     unset($_SESSION['dholera_admin'], $_SESSION['dholera_admin_last_active']);
     @session_destroy();
-    header('Location: admin.php');
+    header('Location: admin.php#leads');
     exit;
 }
 
@@ -82,7 +82,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete_lead' && !empty($_GET[
         }));
         @file_put_contents($leadsFile, json_encode($leadsData, JSON_PRETTY_PRINT));
     }
-    header('Location: admin.php');
+    header('Location: admin.php#leads');
     exit;
 }
 
@@ -170,7 +170,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'sync_minecrm') {
     }
 
     $_SESSION['crm_sync_flash'] = "MineCRM Sync Complete: {$syncedNew} newly pushed, {$skippedDup} already existed in MineCRM" . ($failedCount > 0 ? ", {$failedCount} failed." : ".");
-    header('Location: admin.php');
+    header('Location: admin.php#leads');
     exit;
 }
 
@@ -518,6 +518,12 @@ if ($isLoggedIn) {
             $id = $l['id'] ?? '';
             if ($id && !isset($leadsById[$id])) {
                 $leadsById[$id] = $l;
+            } elseif ($id && isset($leadsById[$id])) {
+                foreach (['email', 'email_verified', 'crm_synced', 'crm_lead_id', 'budget', 'enquiry_source'] as $metaKey) {
+                    if (empty($leadsById[$id][$metaKey]) && !empty($l[$metaKey])) {
+                        $leadsById[$id][$metaKey] = $l[$metaKey];
+                    }
+                }
             } elseif (!$id) {
                 $leadsById[uniqid('ld_')] = $l;
             }
@@ -1332,6 +1338,7 @@ $totalLeads = count($leads);
                 <th>Date &amp; Time (IST)</th>
                 <th>Customer Name</th>
                 <th>Mobile Number</th>
+                <th>Email Address</th>
                 <th>Plot Interest</th>
                 <th>Traffic Source</th>
                 <th>Device</th>
@@ -1361,6 +1368,21 @@ $totalLeads = count($leads);
                   <td class="lead-name"><?php echo htmlspecialchars($lead['name'] ?? 'Visitor'); ?></td>
                   <td class="lead-phone">
                     <span style="font-weight: 700; color: #4ade80; font-family: monospace; font-size: 0.92rem;"><?php echo htmlspecialchars($displayPhone); ?></span>
+                  </td>
+                  <td style="font-size: 0.82rem;">
+                    <?php $leadEmail = trim((string)($lead['email'] ?? '')); ?>
+                    <?php if ($leadEmail !== ''): ?>
+                      <a href="mailto:<?php echo htmlspecialchars($leadEmail); ?>" style="color: #38bdf8; font-weight: 600; word-break: break-all;">
+                        <i class="fa-regular fa-envelope"></i> <?php echo htmlspecialchars($leadEmail); ?>
+                      </a>
+                      <?php if (!empty($lead['email_verified'])): ?>
+                        <div style="font-size: 0.7rem; color: #4ade80; margin-top: 3px; font-weight: 700;">
+                          <i class="fa-solid fa-circle-check"></i> OTP Verified
+                        </div>
+                      <?php endif; ?>
+                    <?php else: ?>
+                      <span style="color: #64748b;">Not provided</span>
+                    <?php endif; ?>
                   </td>
                   <td class="lead-interest">
                     <?php echo htmlspecialchars($lead['interest'] ?? 'Dholera Plots'); ?>
