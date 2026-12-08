@@ -396,7 +396,7 @@ require_once __DIR__ . '/includes/header.php';
 
           <!-- Form Body -->
           <div class="hlc-body">
-            <form id="heroLeadForm" data-minecrm-server="1" onsubmit="return handleHeroFormSubmit(event);" novalidate>
+            <form id="heroLeadForm" action="javascript:void(0);" data-minecrm-server="1" onsubmit="return handleHeroFormSubmit(event);" novalidate>
               <!-- 1. Customer Name -->
               <div class="hlc-input-wrap mb-1">
                 <span class="hlc-input-icon"><i class="fa-regular fa-user"></i></span>
@@ -2125,7 +2125,7 @@ require_once __DIR__ . '/includes/header.php';
               <p>Leave your verified contact details and our senior Dholera consultant will connect within 15 minutes.</p>
             </div>
 
-            <form id="dedicatedContactForm" class="dedicated-contact-form" data-minecrm-server="1" onsubmit="return handleDedicatedContactSubmit(event);" novalidate>
+            <form id="dedicatedContactForm" action="javascript:void(0);" class="dedicated-contact-form" data-minecrm-server="1" onsubmit="return handleDedicatedContactSubmit(event);" novalidate>
               <!-- Name & Mobile Row -->
               <div class="form-row-2">
                 <div class="form-group">

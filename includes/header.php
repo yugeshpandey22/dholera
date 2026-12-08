@@ -106,10 +106,7 @@ $SHOW_TOPBAR      = $SHOW_TOPBAR ?? true;
   </script>
 
   <?php if (!empty($EXTRA_HEAD)) { echo $EXTRA_HEAD; } ?>
-  <?php if (!empty($MINECRM_ENABLED) && !empty($MINECRM_PIXEL_URL)): ?>
-  <!-- MineCRM Universal Ad & Website Tracking Pixel -->
-  <script src="<?php echo htmlspecialchars($MINECRM_PIXEL_URL); ?>"></script>
-  <?php endif; ?>
+  <?php /* MineCRM browser pixel intentionally omitted: it scraped unverified clicks/submits before Email & OTP validation. Verified leads sync server-side via save-lead.php -> sendLeadToMineCRM(). */ ?>
 
   <!-- Meta Pixel Code -->
   <script>
