@@ -396,7 +396,7 @@ require_once __DIR__ . '/includes/header.php';
 
           <!-- Form Body -->
           <div class="hlc-body">
-            <form id="heroLeadForm" action="javascript:void(0);" data-minecrm-server="1" onsubmit="return handleHeroFormSubmit(event);" novalidate>
+            <form id="heroLeadForm" data-minecrm-server="1" onsubmit="return handleHeroFormSubmit(event);" novalidate>
               <!-- 1. Customer Name -->
               <div class="hlc-input-wrap mb-1">
                 <span class="hlc-input-icon"><i class="fa-regular fa-user"></i></span>
@@ -605,27 +605,6 @@ require_once __DIR__ . '/includes/header.php';
             <i class="fa-solid fa-arrow-right"></i>
           </div>
         </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ======================================================================
-         5. KEY HIGHLIGHTS STRIP
-         ====================================================================== -->
-  <section class="highlights-strip">
-    <div class="container">
-      <div class="highlights-row">
-        <?php foreach ($whyInvestItems as $hlItem): ?>
-          <div class="highlight-box">
-            <div class="hl-icon <?php echo $hlItem['tone']; ?>"><i class="<?php echo $hlItem['icon']; ?>"></i></div>
-            <div>
-              <div class="hl-text-title"><?php echo htmlspecialchars($hlItem['title']); ?></div>
-              <?php if ($hlItem['sub'] !== ''): ?>
-                <div class="hl-text-sub"><?php echo htmlspecialchars($hlItem['sub']); ?></div>
-              <?php endif; ?>
-            </div>
-          </div>
-        <?php endforeach; ?>
       </div>
     </div>
   </section>
@@ -2125,7 +2104,7 @@ require_once __DIR__ . '/includes/header.php';
               <p>Leave your verified contact details and our senior Dholera consultant will connect within 15 minutes.</p>
             </div>
 
-            <form id="dedicatedContactForm" action="javascript:void(0);" class="dedicated-contact-form" data-minecrm-server="1" onsubmit="return handleDedicatedContactSubmit(event);" novalidate>
+            <form id="dedicatedContactForm" class="dedicated-contact-form" data-minecrm-server="1" onsubmit="return handleDedicatedContactSubmit(event);" novalidate>
               <!-- Name & Mobile Row -->
               <div class="form-row-2">
                 <div class="form-group">
