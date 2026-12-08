@@ -106,7 +106,35 @@ $SHOW_TOPBAR      = $SHOW_TOPBAR ?? true;
   </script>
 
   <?php if (!empty($EXTRA_HEAD)) { echo $EXTRA_HEAD; } ?>
-  <?php /* MineCRM browser pixel intentionally omitted: it scraped unverified clicks/submits before Email & OTP validation. Verified leads sync server-side via save-lead.php -> sendLeadToMineCRM(). */ ?>
+  <?php if (!empty($MINECRM_ENABLED) && !empty($MINECRM_PIXEL_URL)): ?>
+  <!-- Guard so MineCRM Pixel keeps UTM tracking active without scraping unverified / no-email / no-OTP clicks -->
+  <script>
+    (function () {
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button[type="submit"], input[type="submit"], button:not([type])') : null;
+        if (!btn) return;
+        var form = btn.closest('form');
+        if (form && form.getAttribute('data-minecrm-server') === '1') {
+          e.stopImmediatePropagation();
+        }
+      }, true);
+
+      document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM' || form.getAttribute('data-minecrm-server') !== '1') return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (form.id === 'heroLeadForm' && typeof window.handleHeroFormSubmit === 'function') {
+          window.handleHeroFormSubmit(e);
+        } else if (form.id === 'dedicatedContactForm' && typeof window.handleDedicatedContactSubmit === 'function') {
+          window.handleDedicatedContactSubmit(e);
+        }
+      }, true);
+    })();
+  </script>
+  <!-- MineCRM Universal Ad & Website Tracking Pixel -->
+  <script src="<?php echo htmlspecialchars($MINECRM_PIXEL_URL); ?>"></script>
+  <?php endif; ?>
 
   <!-- Meta Pixel Code -->
   <script>

@@ -27,6 +27,11 @@ function sendLeadToMineCRM(array $leadData, bool $isHistoricalSync = false): arr
         return ['ok' => false, 'status' => 'missing_phone', 'lead_id' => null, 'http_code' => 0, 'error' => 'Missing phone number'];
     }
 
+    $emailVal = trim((string)($leadData['email'] ?? ''));
+    if (!$isHistoricalSync && ($emailVal === '' || !filter_var($emailVal, FILTER_VALIDATE_EMAIL))) {
+        return ['ok' => false, 'status' => 'missing_email', 'lead_id' => null, 'http_code' => 0, 'error' => 'Valid email required for live MineCRM lead'];
+    }
+
     $digits = preg_replace('/\D/', '', $rawPhone);
     if (strlen($digits) >= 10) {
         $formattedPhone = '+91 ' . substr($digits, -10);
