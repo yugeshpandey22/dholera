@@ -1174,7 +1174,7 @@ $totalLeads = count($leads);
 
           <div class="sidebar-section-label">Settings</div>
           <button type="button" class="sidebar-btn" data-tab="smtp" onclick="openAdminTab('smtp')">
-            <span class="sidebar-btn-left"><i class="fa-solid fa-envelope-circle-check"></i><span>OTP / SMTP Email</span></span>
+            <span class="sidebar-btn-left"><i class="fa-solid fa-envelope-circle-check"></i><span>Email / SMTP Settings</span></span>
           </button>
         </div>
 

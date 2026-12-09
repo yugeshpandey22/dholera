@@ -897,7 +897,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function validateLeadEmailAddress(raw) {
     const email = (raw || '').trim().toLowerCase();
     if (!email) {
-      return { valid: false, email: '', message: 'Email address is required to receive your verification OTP.' };
+      return { valid: false, email: '', message: 'Please enter your email address.' };
     }
     if (email.length > 180 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) {
       return { valid: false, email, message: 'Please enter a valid email address (e.g. name@gmail.com).' };
@@ -905,230 +905,33 @@ document.addEventListener('DOMContentLoaded', () => {
     return { valid: true, email, message: 'Valid email address' };
   }
 
-  // Shared Email OTP state controller across Hero & Dedicated Contact forms
-  const otpFormControllers = {};
-
-  function setupOtpFormController(cfg) {
-    const emailEl = document.getElementById(cfg.emailId);
-    const emailWrap = emailEl ? emailEl.closest('.hlc-input-wrap, .contact-email-otp-wrap') : null;
-    const sendBtn = document.getElementById(cfg.sendBtnId);
-    const otpWrap = document.getElementById(cfg.otpWrapId);
-    const otpEl = document.getElementById(cfg.otpId);
-    const otpFieldWrap = otpEl ? otpEl.closest('.hlc-input-wrap') : otpEl;
-    const otpFeedback = document.getElementById(cfg.otpFeedbackId);
-
-    const state = {
-      sentEmail: '',
-      inFlightEmail: '',
-      pendingPromise: null,
-      timerId: null,
-      cooldown: 0,
-      setStatus(type, text) {
-        if (!otpFeedback) return;
-        if (!text) {
-          otpFeedback.className = 'field-feedback';
-          otpFeedback.innerHTML = '';
-          return;
-        }
-        const icon = type === 'success'
-          ? '<i class="fa-solid fa-circle-check"></i>'
-          : (type === 'error'
-            ? '<i class="fa-solid fa-circle-xmark"></i>'
-            : '<i class="fa-solid fa-circle-info"></i>');
-        otpFeedback.className = `field-feedback ${type}`;
-        otpFeedback.innerHTML = `${icon} <span>${text}</span>`;
-      },
-      startCooldown(seconds) {
-        if (state.timerId) clearInterval(state.timerId);
-        state.cooldown = Math.max(1, parseInt(seconds, 10) || 30);
-        const renderBtn = () => {
-          if (!sendBtn) return;
-          if (state.cooldown > 0) {
-            sendBtn.disabled = true;
-            sendBtn.textContent = `Resend (${state.cooldown}s)`;
-          } else {
-            sendBtn.disabled = false;
-            sendBtn.textContent = state.sentEmail ? 'Resend OTP' : 'Send OTP';
-          }
-        };
-        renderBtn();
-        state.timerId = setInterval(() => {
-          state.cooldown -= 1;
-          renderBtn();
-          if (state.cooldown <= 0) {
-            clearInterval(state.timerId);
-            state.timerId = null;
-          }
-        }, 1000);
-      },
-      sendOtp(autoTriggered) {
-        const emailCheck = validateLeadEmailAddress(emailEl ? emailEl.value : '');
-        if (!emailCheck.valid) {
-          setFieldUiState(cfg.otpFeedbackId, emailWrap, 'error', emailCheck.message);
-          if (emailEl && !autoTriggered) emailEl.focus();
-          return Promise.resolve(false);
-        }
-
-        if (state.pendingPromise && state.inFlightEmail === emailCheck.email) {
-          return state.pendingPromise;
-        }
-
-        if (state.sentEmail === emailCheck.email && state.cooldown > 0 && autoTriggered) {
-          if (otpWrap) otpWrap.style.display = 'block';
-          return Promise.resolve(true);
-        }
-
-        if (emailWrap) {
-          emailWrap.classList.remove('field-invalid');
-          emailWrap.classList.add('field-valid');
-        }
-
-        const nameEl = document.getElementById(cfg.nameId);
-        const phoneEl = document.getElementById(cfg.phoneId);
-        const rawPhoneVal = phoneEl ? phoneEl.value.trim() : '';
-        const phoneCheck = rawPhoneVal ? validateIndianMobileNumber(rawPhoneVal) : { valid: false };
-
-        if (sendBtn) {
-          sendBtn.disabled = true;
-          sendBtn.textContent = 'Sending...';
-        }
-        state.setStatus('hint', `Sending 6-digit verification OTP to ${emailCheck.email}...`);
-        if (otpFeedback) {
-          otpFeedback.className = 'field-feedback hint';
-          otpFeedback.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending 6-digit OTP to ${emailCheck.email}...</span>`;
-        }
-
-        const fd = new FormData();
-        fd.append('email', emailCheck.email);
-        fd.append('name', nameEl ? nameEl.value.trim() : '');
-        if (phoneCheck.valid) {
-          fd.append('phone', phoneCheck.clean);
-        }
-
-        state.inFlightEmail = emailCheck.email;
-        state.pendingPromise = fetch('send-otp.php', {
-          method: 'POST',
-          body: fd,
-          credentials: 'same-origin'
-        })
-        .then(r => r.json())
-        .then(data => {
-          state.pendingPromise = null;
-          state.inFlightEmail = '';
-          if (data.success) {
-            state.sentEmail = emailCheck.email;
-            if (otpWrap) otpWrap.style.display = 'block';
-            if (otpEl) {
-              otpEl.value = '';
-              setTimeout(() => otpEl.focus(), 60);
-            }
-            if (otpFieldWrap) otpFieldWrap.classList.remove('field-invalid', 'field-valid');
-            state.setStatus('success', data.message || `OTP sent to ${emailCheck.email}. Check Inbox/Spam.`);
-            setFormBanner(cfg.bannerId, 'info', `Verification OTP sent to ${emailCheck.email}. Enter the 6-digit code to submit.`);
-            state.startCooldown(data.retry_after || 30);
-            return true;
-          }
-
-          state.setStatus('error', data.message || 'Unable to send OTP. Please try again.');
-          setFormBanner(cfg.bannerId, 'error', data.message || 'Unable to send OTP. Please check your email.');
-          if (data.retry_after) {
-            state.sentEmail = emailCheck.email;
-            if (otpWrap) otpWrap.style.display = 'block';
-            state.startCooldown(data.retry_after);
-          } else if (sendBtn) {
-            sendBtn.disabled = false;
-            sendBtn.textContent = state.sentEmail ? 'Resend OTP' : 'Send OTP';
-          }
-          return false;
-        })
-        .catch(() => {
-          state.pendingPromise = null;
-          state.inFlightEmail = '';
-          const msg = 'Network error while sending OTP. Please check your connection and try again.';
-          state.setStatus('error', msg);
-          setFormBanner(cfg.bannerId, 'error', msg);
-          if (sendBtn) {
-            sendBtn.disabled = false;
-            sendBtn.textContent = state.sentEmail ? 'Resend OTP' : 'Send OTP';
-          }
-          return false;
-        });
-
-        return state.pendingPromise;
+  // Real-time inline validation for Compulsory Email Inputs
+  [
+    { inputId: 'heroEmail', feedbackId: 'heroEmailFeedback', wrapSelector: '.hlc-input-wrap' },
+    { inputId: 'dEmail', feedbackId: 'dEmailFeedback', wrapSelector: null }
+  ].forEach(cfg => {
+    const el = document.getElementById(cfg.inputId);
+    if (!el) return;
+    const wrap = cfg.wrapSelector ? el.closest(cfg.wrapSelector) : el;
+    el.addEventListener('input', () => {
+      const val = el.value.trim();
+      if (!val) {
+        setFieldUiState(cfg.feedbackId, wrap, '', '');
+        return;
       }
-    };
-
-    if (sendBtn) {
-      sendBtn.addEventListener('click', () => {
-        state.sendOtp(false);
-      });
-    }
-
-    if (emailEl) {
-      emailEl.addEventListener('input', () => {
-        const current = emailEl.value.trim().toLowerCase();
-        if (state.sentEmail && current !== state.sentEmail) {
-          state.sentEmail = '';
-          if (otpEl) otpEl.value = '';
-          if (otpFieldWrap) otpFieldWrap.classList.remove('field-valid', 'field-invalid');
-          if (sendBtn && !state.timerId) sendBtn.textContent = 'Send OTP';
-          state.setStatus('hint', 'Email updated — click "Send OTP" or step out to receive a new OTP.');
-        } else if (!current && emailWrap) {
-          emailWrap.classList.remove('field-valid', 'field-invalid');
-          state.setStatus('', '');
-        }
-      });
-
-      // Automatically send OTP as soon as user finishes entering a valid email
-      emailEl.addEventListener('blur', () => {
-        const check = validateLeadEmailAddress(emailEl.value);
-        if (check.valid) {
-          if (state.sentEmail !== check.email && !state.pendingPromise) {
-            state.sendOtp(true);
-          }
-        } else if (emailEl.value.trim() !== '') {
-          setFieldUiState(cfg.otpFeedbackId, emailWrap, 'error', check.message);
-        }
-      });
-    }
-
-    if (otpEl) {
-      otpEl.addEventListener('input', function() {
-        this.value = this.value.replace(/\D/g, '').slice(0, 6);
-        setFormBanner(cfg.bannerId, '', '');
-        if (this.value.length === 6) {
-          setFieldUiState(cfg.otpFeedbackId, otpFieldWrap, 'success', '6-digit OTP entered — click submit to verify & proceed.');
-        } else {
-          if (otpFieldWrap) otpFieldWrap.classList.remove('field-valid', 'field-invalid');
-        }
-      });
-    }
-
-    otpFormControllers[cfg.key] = state;
-  }
-
-  setupOtpFormController({
-    key: 'hero',
-    nameId: 'heroName',
-    phoneId: 'heroPhone',
-    emailId: 'heroEmail',
-    sendBtnId: 'heroSendOtpBtn',
-    otpWrapId: 'heroOtpWrap',
-    otpId: 'heroOtp',
-    otpFeedbackId: 'heroOtpFeedback',
-    bannerId: 'heroFormBanner'
-  });
-
-  setupOtpFormController({
-    key: 'contact',
-    nameId: 'dName',
-    phoneId: 'dPhone',
-    emailId: 'dEmail',
-    sendBtnId: 'dSendOtpBtn',
-    otpWrapId: 'dOtpWrap',
-    otpId: 'dOtp',
-    otpFeedbackId: 'dOtpFeedback',
-    bannerId: 'dFormBanner'
+      const check = validateLeadEmailAddress(val);
+      if (check.valid) {
+        setFieldUiState(cfg.feedbackId, wrap, 'success', '');
+      } else {
+        setFieldUiState(cfg.feedbackId, wrap, '', '');
+      }
+    });
+    el.addEventListener('blur', () => {
+      const val = el.value.trim();
+      if (!val) return;
+      const check = validateLeadEmailAddress(val);
+      setFieldUiState(cfg.feedbackId, wrap, check.valid ? 'success' : 'error', check.valid ? '' : check.message);
+    });
   });
 
   // Inline live clearing for Name, Budget, and Source inputs (both forms)
@@ -1162,7 +965,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 8b. Hero Lead Capture Form Submission Handler (100% Inline Professional Validation + OTP Gate)
+  // 8b. Hero Lead Capture Form Submission Handler (100% Inline Validation + Strict Phone + Compulsory Email)
   window.handleHeroFormSubmit = function(e) {
     if (e) e.preventDefault();
     const nameInput = document.getElementById('heroName');
@@ -1171,9 +974,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const phoneWrap = phoneInput ? phoneInput.closest('.hlc-input-wrap, .phone-input-wrap') : null;
     const emailInput = document.getElementById('heroEmail');
     const emailWrap = emailInput ? emailInput.closest('.hlc-input-wrap') : null;
-    const otpInput = document.getElementById('heroOtp');
-    const otpWrapBox = otpInput ? otpInput.closest('.hlc-input-wrap') : null;
-    const otpCtrl = otpFormControllers.hero;
     const interestInput = document.getElementById('heroInterest');
     const budgetInput = document.getElementById('heroBudget');
     const budgetWrap = budgetInput ? budgetInput.closest('.hlc-input-wrap') : null;
@@ -1185,7 +985,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const name = nameInput ? nameInput.value.trim() : '';
     const rawPhone = phoneInput ? phoneInput.value.trim() : '';
     const rawEmail = emailInput ? emailInput.value.trim() : '';
-    const otp = otpInput ? otpInput.value.replace(/\D/g, '').trim() : '';
     const interest = interestInput ? interestInput.value : 'Residential Plots (Starting @ ₹12,450/yd)';
     const budget = budgetInput ? budgetInput.value : '';
     const enquirySource = sourceInput ? sourceInput.value : '';
@@ -1209,8 +1008,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const emailCheck = validateLeadEmailAddress(rawEmail);
     if (!emailCheck.valid) {
-      setFieldUiState('heroOtpFeedback', emailWrap, 'error', emailCheck.message);
+      setFieldUiState('heroEmailFeedback', emailWrap, 'error', emailCheck.message);
       if (!firstInvalidEl && emailInput) firstInvalidEl = emailInput;
+    } else {
+      setFieldUiState('heroEmailFeedback', emailWrap, 'success', '');
     }
 
     if (!budget) {
@@ -1236,22 +1037,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const phone = phoneCheck.clean;
     const email = emailCheck.email;
 
-    // Require Email OTP before submitting form
-    if (!otpCtrl || otpCtrl.sentEmail !== email) {
-      if (otpCtrl) {
-        otpCtrl.sendOtp(true);
-      }
-      return false;
-    }
-
-    if (!/^\d{6}$/.test(otp)) {
-      const otpMsg = 'Please enter the 6-digit verification OTP sent to ' + email + '.';
-      setFieldUiState('heroOtpFeedback', otpWrapBox, 'error', otpMsg);
-      setFormBanner('heroFormBanner', 'error', otpMsg);
-      if (otpInput) otpInput.focus();
-      return false;
-    }
-
     // Success / Loading UI state
     const successBox = document.getElementById('heroFormSuccess');
     const submitBtn = document.getElementById('heroSubmitBtn');
@@ -1259,7 +1044,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (successBox) successBox.style.display = 'none';
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying OTP &amp; Submitting...</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting &amp; Connecting...</span>';
     }
 
     const whatsappNum = (window.DHOLERA_CONFIG && window.DHOLERA_CONFIG.whatsapp) || '918950591781';
@@ -1275,7 +1060,6 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('name', name);
     formData.append('phone', phone);
     formData.append('email', email);
-    formData.append('otp', otp);
     formData.append('interest', interest);
     formData.append('budget', budget);
     formData.append('enquiry_source', enquirySource);
@@ -1289,20 +1073,17 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(r => r.json())
     .then(data => {
       if (!data.success) {
-        if (data.field === 'otp') {
-          setFieldUiState('heroOtpFeedback', otpWrapBox, 'error', data.message);
-          if (otpInput) otpInput.focus();
-        } else if (data.field === 'phone') {
+        if (data.field === 'phone') {
           setFieldUiState('heroPhoneFeedback', phoneWrap, 'error', data.message, 'phone-valid', 'phone-invalid');
           if (phoneInput) phoneInput.focus();
         } else if (data.field === 'email') {
-          setFieldUiState('heroOtpFeedback', emailWrap, 'error', data.message);
+          setFieldUiState('heroEmailFeedback', emailWrap, 'error', data.message);
           if (emailInput) emailInput.focus();
         } else if (data.field === 'name') {
           setFieldUiState('heroNameFeedback', nameWrap, 'error', data.message);
           if (nameInput) nameInput.focus();
         }
-        setFormBanner('heroFormBanner', 'error', data.message || 'Please check your details and OTP.');
+        setFormBanner('heroFormBanner', 'error', data.message || 'Please check your entered details.');
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = defaultBtnHtml;
@@ -1329,7 +1110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         successBox.innerHTML = `
           <div style="text-align:center; padding:12px 6px;">
             <i class="fa-solid fa-circle-check" style="font-size:2rem; color:#22c55e; margin-bottom:8px;"></i>
-            <h4 style="color:#0f172a; font-size:1.1rem; font-weight:700; margin-bottom:4px;">OTP Verified &amp; Brochure Downloading!</h4>
+            <h4 style="color:#0f172a; font-size:1.1rem; font-weight:700; margin-bottom:4px;">Thank You! Brochure Downloading...</h4>
             <p style="color:#475569; font-size:0.82rem; margin-bottom:8px;">${data.pdf_title || 'Official Project PDF'} is downloading automatically.</p>
             <a href="${data.pdf_download_url || 'download.php'}" download class="btn btn-sm btn-gold" style="font-weight:700; font-size:0.8rem; padding:6px 14px;"><i class="fa-solid fa-file-arrow-down"></i> Download Again</a>
           </div>
@@ -1341,7 +1122,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 1200);
     })
     .catch(() => {
-      setFormBanner('heroFormBanner', 'error', 'Network error while verifying OTP. Please check your connection and try again.');
+      setFormBanner('heroFormBanner', 'error', 'Network error while saving your enquiry. Please check your connection and try again.');
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = defaultBtnHtml;
@@ -1352,16 +1133,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return false;
   };
 
-  // 9. Dedicated Contact Section Form Handler with Strict Phone + Email OTP Inline Validation
+  // 9. Dedicated Contact Section Form Handler with Strict Phone + Compulsory Email Inline Validation
   window.handleDedicatedContactSubmit = function(e) {
     if (e) e.preventDefault();
     const nameInput = document.getElementById('dName');
     const phoneInput = document.getElementById('dPhone');
     const phoneWrap = phoneInput ? phoneInput.closest('.phone-input-wrap') : null;
     const emailInput = document.getElementById('dEmail');
-    const emailWrap = emailInput ? emailInput.closest('.contact-email-otp-wrap') : null;
-    const otpInput = document.getElementById('dOtp');
-    const otpCtrl = otpFormControllers.contact;
     const interestInput = document.getElementById('dInterest');
     const messageInput = document.getElementById('dMessage');
 
@@ -1370,7 +1148,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const name = nameInput ? nameInput.value.trim() : '';
     const rawPhone = phoneInput ? phoneInput.value.trim() : '';
     const rawEmail = emailInput ? emailInput.value.trim() : '';
-    const otp = otpInput ? otpInput.value.replace(/\D/g, '').trim() : '';
     const interest = interestInput ? interestInput.value : 'Residential Plots (Mayur Signature 2 @ Rojka)';
     const message = messageInput ? messageInput.value.trim() : '';
 
@@ -1393,8 +1170,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const emailCheck = validateLeadEmailAddress(rawEmail);
     if (!emailCheck.valid) {
-      setFieldUiState('dOtpFeedback', emailWrap, 'error', emailCheck.message);
+      setFieldUiState('dEmailFeedback', emailInput, 'error', emailCheck.message);
       if (!firstInvalidEl && emailInput) firstInvalidEl = emailInput;
+    } else {
+      setFieldUiState('dEmailFeedback', emailInput, 'success', '');
     }
 
     if (firstInvalidEl) {
@@ -1406,28 +1185,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const phone = phoneCheck.clean;
     const email = emailCheck.email;
 
-    if (!otpCtrl || otpCtrl.sentEmail !== email) {
-      if (otpCtrl) {
-        otpCtrl.sendOtp(true);
-      }
-      return false;
-    }
-
-    if (!/^\d{6}$/.test(otp)) {
-      const otpMsg = 'Please enter the 6-digit verification OTP sent to ' + email + '.';
-      setFieldUiState('dOtpFeedback', otpInput, 'error', otpMsg);
-      setFormBanner('dFormBanner', 'error', otpMsg);
-      if (otpInput) otpInput.focus();
-      return false;
-    }
-
     const successBox = document.getElementById('dFormSuccess');
     const submitBtn = document.getElementById('dSubmitBtn');
     const defaultBtnHtml = '<i class="fa-brands fa-whatsapp fa-lg"></i> <span>Send Inquiry &amp; Receive Details on WhatsApp</span>';
     if (successBox) successBox.style.display = 'none';
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying OTP &amp; Submitting...</span>';
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting &amp; Connecting...</span>';
     }
 
     const whatsappNum = (window.DHOLERA_CONFIG && window.DHOLERA_CONFIG.whatsapp) || '918950591781';
@@ -1441,7 +1205,6 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('name', name);
     formData.append('phone', phone);
     formData.append('email', email);
-    formData.append('otp', otp);
     formData.append('interest', interest);
     formData.append('message', message);
     formData.append('source', 'Dedicated Contact Us Section Form');
@@ -1454,20 +1217,17 @@ document.addEventListener('DOMContentLoaded', () => {
     .then(r => r.json())
     .then(data => {
       if (!data.success) {
-        if (data.field === 'otp') {
-          setFieldUiState('dOtpFeedback', otpInput, 'error', data.message);
-          if (otpInput) otpInput.focus();
-        } else if (data.field === 'phone') {
+        if (data.field === 'phone') {
           setFieldUiState('dPhoneFeedback', phoneWrap, 'error', data.message, 'phone-valid', 'phone-invalid');
           if (phoneInput) phoneInput.focus();
         } else if (data.field === 'email') {
-          setFieldUiState('dOtpFeedback', emailWrap, 'error', data.message);
+          setFieldUiState('dEmailFeedback', emailInput, 'error', data.message);
           if (emailInput) emailInput.focus();
         } else if (data.field === 'name') {
           setFieldUiState('dNameFeedback', nameInput, 'error', data.message);
           if (nameInput) nameInput.focus();
         }
-        setFormBanner('dFormBanner', 'error', data.message || 'Please check your details and OTP.');
+        setFormBanner('dFormBanner', 'error', data.message || 'Please check your entered details.');
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = defaultBtnHtml;
@@ -1494,7 +1254,7 @@ document.addEventListener('DOMContentLoaded', () => {
         successBox.innerHTML = `
           <div style="text-align:center; padding:16px 10px; width:100%;">
             <i class="fa-solid fa-circle-check" style="font-size:2.4rem; color:#22c55e; margin-bottom:10px;"></i>
-            <h4 style="color:#ffffff; font-size:1.25rem; font-weight:700; margin-bottom:6px;">OTP Verified! Brochure Downloading...</h4>
+            <h4 style="color:#ffffff; font-size:1.25rem; font-weight:700; margin-bottom:6px;">Thank You ${name}! Brochure Downloading...</h4>
             <p style="color:#cbd5e1; font-size:0.9rem; margin-bottom:14px;">Your official PDF <strong>${data.pdf_title || 'Project Brochure'}</strong> has been triggered automatically.</p>
             <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
               <a href="${data.pdf_download_url || 'download.php'}" download class="btn btn-sm btn-gold" style="padding:8px 16px; border-radius:6px; font-weight:700;"><i class="fa-solid fa-file-arrow-down"></i> Download PDF Again</a>
@@ -1509,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 1400);
     })
     .catch(() => {
-      setFormBanner('dFormBanner', 'error', 'Network error while verifying OTP. Please check your connection and try again.');
+      setFormBanner('dFormBanner', 'error', 'Network error while saving your enquiry. Please check your connection and try again.');
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.innerHTML = defaultBtnHtml;

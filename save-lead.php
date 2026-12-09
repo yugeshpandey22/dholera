@@ -18,7 +18,6 @@ require_once __DIR__ . '/includes/mailer.php';
 $name          = trim($_POST['name'] ?? '');
 $phone         = trim($_POST['phone'] ?? '');
 $email         = trim($_POST['email'] ?? '');
-$otp           = trim($_POST['otp'] ?? '');
 $interest      = trim($_POST['interest'] ?? 'Residential Plots (Starting @ ₹12,450/yd)');
 $budget        = trim($_POST['budget'] ?? '');
 $enquirySource = trim($_POST['enquiry_source'] ?? '');
@@ -53,17 +52,6 @@ if (!$emailCheck['valid']) {
     exit;
 }
 $email = $emailCheck['email'];
-
-// Compulsory Email OTP verification before saving or dispatching lead
-$otpCheck = verifyLeadEmailOtp($email, $otp);
-if (!$otpCheck['valid']) {
-    echo json_encode([
-        'success' => false,
-        'field'   => 'otp',
-        'message' => $otpCheck['message']
-    ]);
-    exit;
-}
 
 // Resolve Traffic Source (Google Ads, Meta Ads, Instagram, etc.)
 $trafficSource = $_SESSION['lead_source'] ?? ($_COOKIE['dholera_lead_source'] ?? 'Direct Traffic');
@@ -113,7 +101,6 @@ $newLead = [
     'phone_raw'      => $phoneClean,
     'country_code'   => '+91',
     'email'          => $email,
-    'email_verified' => true,
     'interest'       => $interest,
     'budget'         => $budget,
     'enquiry_source' => $enquirySource,

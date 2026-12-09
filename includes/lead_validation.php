@@ -98,7 +98,7 @@ if (!function_exists('validateLeadEmail')) {
     function validateLeadEmail(string $rawEmail): array {
         $email = strtolower(trim($rawEmail));
         if ($email === '') {
-            return ['valid' => false, 'email' => '', 'message' => 'Please enter your email address (compulsory for OTP verification).'];
+            return ['valid' => false, 'email' => '', 'message' => 'Please enter your email address.'];
         }
         if (strlen($email) > 180 || !filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i', $email)) {
             return ['valid' => false, 'email' => $email, 'message' => 'Please enter a valid email address (e.g. name@gmail.com).'];
